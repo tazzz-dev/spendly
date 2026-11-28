@@ -17,6 +17,8 @@ _backups/
 exports/
 .env
 .env.*
+*.env
+!*.env.example
 
 # Catatan verifikasi perangkat memuat data pengujian pribadi.
 docs/VERIFIKASI.md

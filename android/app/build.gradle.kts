@@ -1,8 +1,44 @@
+import java.io.File
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Kredensial signing release dibaca dari android/key.properties (lokal, tidak
+// di-commit) atau dari variabel lingkungan SPENDLY_*. Kalau keduanya tidak ada,
+// build release jatuh ke debug signing supaya `flutter run --release` tetap
+// bisa dipakai tanpa menyiapkan keystore.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) {
+        FileInputStream(file).use { load(it) }
+    }
+}
+
+fun signingProperty(key: String, envName: String): String? {
+    val value = keystoreProperties.getProperty(key) ?: System.getenv(envName)
+    return value?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+val releaseStoreFileValue = signingProperty("storeFile", "SPENDLY_KEYSTORE_FILE")
+val releaseStorePassword = signingProperty("storePassword", "SPENDLY_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingProperty("keyAlias", "SPENDLY_KEY_ALIAS")
+val releaseKeyPassword = signingProperty("keyPassword", "SPENDLY_KEY_PASSWORD")
+
+fun resolveStoreFile(path: String): File {
+    val file = File(path)
+    return if (file.isAbsolute) file else rootProject.file(path)
+}
+
+val releaseStoreFile = releaseStoreFileValue?.let(::resolveStoreFile)
+val hasReleaseSigning = releaseStoreFile?.exists() == true &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     namespace = "com.pencatatankeuangan.pencatatan_keuangan"
@@ -30,11 +66,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Pakai keystore bersama kalau tersedia supaya APK bisa dipasang
+            // menimpa versi lama di HP tanpa menghapus data. Tanpa keystore,
+            // build tetap jalan dengan debug signing.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             // ML Kit membaca sebagian kelasnya secara refleksi. R8 memangkas
             // kelas itu dan membuat OCR gagal dengan NullPointerException saat
             // gambar diproses, jadi minifikasi dimatikan untuk release.

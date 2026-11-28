@@ -174,6 +174,17 @@ memangkas kelas ML Kit yang dibaca lewat refleksi dan membuat OCR gagal dengan
 `NullPointerException`. Konsekuensinya ukuran APK sedikit lebih besar, tetapi
 Scan AI tetap stabil.
 
+### Menandatangani APK Release
+
+Agar update bisa dipasang menimpa aplikasi lama **tanpa menghapus data**, build
+release harus memakai keystore yang sama dengan versi terpasang. Siapkan
+`android/key.properties` (contoh ada di
+[`android/key.properties.example`](android/key.properties.example)) atau
+variabel `SPENDLY_KEYSTORE_*`, lalu naikkan `version` di `pubspec.yaml` sebelum
+build.
+
+Panduan lengkap: [SIGNING.md](SIGNING.md).
+
 ---
 
 ## 📱 Panduan Izin Aplikasi (Android)

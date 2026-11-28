@@ -1,0 +1,12 @@
+# Contoh konfigurasi signing release.
+# Salin file ini menjadi android/key.properties lalu isi nilainya.
+# android/key.properties sudah masuk .gitignore - jangan pernah di-commit.
+#
+# Path relatif di-resolve dari folder android/, path absolut juga boleh.
+# Alternatif tanpa file ini: set variabel lingkungan SPENDLY_KEYSTORE_FILE,
+# SPENDLY_KEYSTORE_PASSWORD, SPENDLY_KEY_ALIAS, SPENDLY_KEY_PASSWORD.
+
+storeFile=C:/Users/<nama>/.spendly/spendly-signing/spendly-release.keystore
+storePassword=<store-password>
+keyAlias=androiddebugkey
+keyPassword=<key-password>
