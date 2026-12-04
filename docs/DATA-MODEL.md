@@ -259,6 +259,24 @@ dan `PRAGMA busy_timeout = 5000`. Keduanya diperlukan karena aplikasi utama dan
 mesin Flutter latar dapat menulis ke basis data yang sama ketika notifikasi
 datang.
 
+### Migrasi v3 → v4 (RW-10)
+
+Anggaran berubah dari satu kategori menjadi daftar kategori. Tabel baru dibuat,
+lalu setiap anggaran lama disalin sebagai satu baris kategori; batas, periode,
+dan transaksi lama tidak diubah.
+
+```sql
+CREATE TABLE budget_categories (...);
+CREATE INDEX idx_budget_categories_budget ...;
+CREATE INDEX idx_budget_categories_category ...;
+INSERT INTO budget_categories
+  (id, budget_id, category, deleted_at, created_at, updated_at)
+SELECT 'legacy-' || id, id, category, deleted_at, created_at, updated_at
+FROM budgets
+WHERE category IS NOT NULL AND TRIM(category) <> '';
+INSERT INTO schema_migrations (version, applied_at) VALUES (4, :sekarang);
+```
+
 ### `debt_entries`
 
 Buku besar dua arah untuk satu catatan hutang. Nama aslinya di Sepran:
@@ -284,16 +302,37 @@ terhubung lewat `transactions.debt_entry_id`.
 | Kolom | Tipe | Keterangan |
 | --- | --- | --- |
 | `id` | TEXT PK | |
-| `category` | TEXT NOT NULL | Nama kategori (teks) |
+| `category` | TEXT NOT NULL | Ringkasan kompatibilitas; sumber kebenaran ada di `budget_categories` |
 | `period` | TEXT NOT NULL | `monthly` \| `weekly` |
 | `amount` | INTEGER NOT NULL | |
 | `warn_percent` | INTEGER NOT NULL DEFAULT 80 | |
 | `start_date` / `end_date` | TEXT NULL | NULL = tanpa batas |
 
+### `budget_categories`
+
+| Kolom | Tipe | Keterangan |
+| --- | --- | --- |
+| `id` | TEXT PK | |
+| `budget_id` | TEXT NOT NULL | FK → `budgets.id` |
+| `category` | TEXT NOT NULL | Nama kategori, selaras dengan `transactions.category` |
+| `deleted_at` | INTEGER | |
+| `created_at` / `updated_at` | INTEGER NOT NULL | |
+
 > **Kita putuskan sendiri, bukan meniru.** Sepran tidak punya menu Anggaran sama
 > sekali di versi 5.2.2 (SPEC §5.7), jadi tidak ada bentuk asli untuk ditiru.
 > Struktur di atas adalah rancangan kita, dan bebas diubah sesuai kebutuhan
 > fitur pembeda di SPEC §11.
+>
+> **Aturan pemakaian sekarang.** Satu anggaran boleh mencakup beberapa kategori;
+> `budget_categories` menyimpan daftarnya. Satu kategori hanya boleh masuk satu
+> anggaran aktif supaya pengeluaran tidak dihitung dua kali. `period`
+> menentukan rentang berulang (`weekly` = Senin–Minggu, `monthly` = tanggal
+> 1–akhir bulan). Pemakaian **tidak disimpan**: jumlahnya dihitung dari
+> `transactions` yang kategorinya ada di `budget_categories`, `kind =
+> 'expense'`, pada periode berjalan, dengan `debt_entry_id IS NULL`. Pindah
+> saldo, koreksi, pemasukan, dan cermin hutang tidak ikut.
+> `start_date`/`end_date` masih reserved untuk anggaran satu kali; nilai `NULL`
+> berarti mengikuti periode berulang.
 
 ### `custom_reports`
 
@@ -353,6 +392,7 @@ Aturan:
 | ND-3 | `source_key` unik mencegah satu notifikasi menjadi dua draft, termasuk saat mesin utama dan mesin latar memproses bersamaan. |
 | ND-4 | Mengabaikan draft memakai hapus lunak (`status='ignored'`, `deleted_at` diisi), bukan `DELETE`. |
 | ND-5 | Menyetujui draft menulis tepat satu baris `transactions` dan mengisi `approved_transaction_id` dalam satu transaksi basis data. |
+| ND-6 | Arah final ditentukan di layar konfirmasi. Nilai `type` hasil parser ditampilkan sebagai pilihan awal, pengguna boleh menggantinya, dan nilai yang dipakai disimpan kembali ke kolom `type` draft. |
 
 ### `account_notification_mappings`
 
@@ -388,7 +428,7 @@ Kunci-nilai sederhana: `key` TEXT PK, `value` TEXT. Untuk seluruh setelan SPEC �
 | `version` | INTEGER PK |
 | `applied_at` | INTEGER NOT NULL |
 
-Wajib ada sejak versi 1, agar pemulihan backup dari versi berbeda dapat ditolak dengan aman (SPEC B-10). Versi saat ini: **3** (v1 awal, v2 target hutang, v3 notifikasi).
+Wajib ada sejak versi 1, agar pemulihan backup dari versi berbeda dapat ditolak dengan aman (SPEC B-10). Versi saat ini: **4** (v1 awal, v2 target hutang, v3 notifikasi, v4 kategori anggaran jamak).
 
 ## Query inti
 
@@ -493,5 +533,5 @@ Untuk memudahkan pemeriksaan paritas saat menguji berdampingan.
 | `hutang` | `debts` | Tanpa kolom jumlah maupun arah; keduanya diturunkan dari entri |
 | `hutang_detail` | `debt_entries` | Nominal **bertanda** |
 | `laporan_data_harian` | `custom_reports` | |
-| — (fitur belum dirilis di Sepran) | `budgets` | Rancangan kita sendiri |
+| — (fitur belum dirilis di Sepran) | `budgets`, `budget_categories` | Rancangan kita sendiri; kategori jamak |
 | — (di luar SQLite) | `app_settings` | |

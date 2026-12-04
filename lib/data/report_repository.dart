@@ -92,7 +92,8 @@ class ReportRepository {
       SELECT t.kind AS kind,
              t.title AS title,
              t.category AS category,
-             t.amount AS amount
+             t.amount AS amount,
+             t.date AS date
       FROM transactions t
       WHERE t.deleted_at IS NULL
         AND t.date BETWEEN ? AND ?
@@ -115,6 +116,7 @@ class ReportRepository {
                   title: row.read<String?>('title'),
                   category: row.read<String?>('category'),
                   amount: row.read<int>('amount'),
+                  date: row.read<String>('date'),
                 ),
               )
               .toList(growable: false),

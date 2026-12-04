@@ -1,5 +1,7 @@
 ﻿# --- Data pengguna & hasil ekspor (JANGAN PERNAH di-commit) -------------
 # Basis data lokal, cadangan, dan berkas ekspor berisi data keuangan pribadi.
+# Data dummy lokal (salinan dari perangkat) juga tidak boleh ikut ter-commit.
+.local/
 *.db
 *.db-wal
 *.db-shm
@@ -50,6 +52,9 @@ key.properties
 *.jks
 *.keystore
 !android/app/debug.keystore
+
+# Kit tanda tangan berisi kunci privat dan kata sandi. Jangan pernah di-commit.
+_kirim/
 
 # --- iOS / macOS -------------------------------------------------------
 ios/Pods/

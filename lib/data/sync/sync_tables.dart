@@ -89,6 +89,17 @@ const List<SyncTable> syncTables = [
     ],
   ),
   SyncTable(
+    'budget_categories',
+    columns: [
+      'id',
+      'budget_id',
+      'category',
+      'deleted_at',
+      'created_at',
+      'updated_at',
+    ],
+  ),
+  SyncTable(
     'custom_reports',
     columns: [
       'id',

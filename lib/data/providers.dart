@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/money.dart';
 import '../domain/app_preferences.dart';
+import '../domain/budget.dart';
 import '../domain/daily_totals.dart';
 import '../domain/notification_draft.dart';
 import '../domain/report_breakdown.dart';
@@ -13,6 +14,7 @@ import '../domain/tx_kind.dart';
 import '../domain/tx_suggestion.dart';
 import '../domain/wallet_balance.dart';
 import '../domain/theme_choice.dart';
+import 'budget_repository.dart';
 import 'db/app_database.dart';
 import 'notification_access.dart';
 import 'notification_capture_channel.dart';
@@ -167,6 +169,26 @@ final suggestionsProvider =
           .watch(transactionRepositoryProvider)
           .watchSuggestions(type: query.type, kind: query.kind),
     );
+
+// ---------------------------------------------------------------- Anggaran
+
+/// Gerbang tunggal ke anggaran per kategori.
+final budgetRepositoryProvider = Provider<BudgetRepository>(
+  (ref) => BudgetRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// Anggaran aktif beserta pemakaian periode berjalan.
+///
+/// Query ikut mendengarkan tabel transaksi, jadi angka sisa berubah seketika
+/// setelah pengeluaran kategori yang sama disimpan.
+final budgetProgressProvider = StreamProvider<List<BudgetProgress>>(
+  (ref) => ref.watch(budgetRepositoryProvider).watchProgress(),
+);
+
+/// Kategori untuk chip bantuan di form anggaran.
+final budgetCategoryOptionsProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(budgetRepositoryProvider).watchCategoryOptions(),
+);
 
 // ------------------------------------------------------------------ Rekap
 

@@ -70,6 +70,16 @@ create table if not exists public.budgets (
   updated_at bigint not null
 );
 
+create table if not exists public.budget_categories (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  budget_id text not null references public.budgets (id) on delete cascade,
+  category text not null,
+  deleted_at bigint,
+  created_at bigint not null,
+  updated_at bigint not null
+);
+
 create table if not exists public.custom_reports (
   id text primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -118,6 +128,8 @@ create table if not exists public.debt_entries (
 create index if not exists idx_wallets_user_updated on public.wallets (user_id, updated_at);
 create index if not exists idx_debts_user_updated on public.debts (user_id, updated_at);
 create index if not exists idx_budgets_user_updated on public.budgets (user_id, updated_at);
+create index if not exists idx_budget_categories_user_updated on public.budget_categories (user_id, updated_at);
+create index if not exists idx_budget_categories_budget on public.budget_categories (budget_id);
 create index if not exists idx_custom_reports_user_updated on public.custom_reports (user_id, updated_at);
 create index if not exists idx_transactions_user_updated on public.transactions (user_id, updated_at);
 create index if not exists idx_debt_entries_user_updated on public.debt_entries (user_id, updated_at);
@@ -129,7 +141,7 @@ declare
   tbl text;
 begin
   foreach tbl in array array[
-    'wallets', 'debts', 'budgets', 'custom_reports', 'transactions', 'debt_entries'
+    'wallets', 'debts', 'budgets', 'budget_categories', 'custom_reports', 'transactions', 'debt_entries'
   ]
   loop
     execute format('alter table public.%I enable row level security', tbl);
@@ -167,6 +179,7 @@ grant select, insert, update, delete on
   public.wallets,
   public.debts,
   public.budgets,
+  public.budget_categories,
   public.custom_reports,
   public.transactions,
   public.debt_entries

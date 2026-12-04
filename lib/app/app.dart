@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/providers.dart';
+import '../features/budgets/budget_screen.dart';
 import '../features/debts/debt_list_screen.dart';
 import '../features/notifications/notification_inbox_button.dart';
 import '../features/reports/report_screen.dart';
-import '../features/scan/scan_screen.dart';
 import '../features/settings/settings_button.dart';
 import '../features/transactions/transaction_list_screen.dart';
 import '../features/wallets/wallet_list_screen.dart';
@@ -13,7 +13,7 @@ import 'theme.dart';
 
 /// Kerangka aplikasi: lima tab.
 ///
-/// Tab **Pengaturan** sudah diganti tab **Scan AI**. Pengaturan tetap ada,
+/// Tab **Pengaturan** sudah diganti tab **Anggaran**. Pengaturan tetap ada,
 /// tetapi dibuka lewat ikon gerigi di kiri atas setiap tab — jadi ruang bilah
 /// bawah dipakai untuk fitur yang lebih sering dibuka.
 class AppShell extends ConsumerStatefulWidget {
@@ -24,7 +24,7 @@ class AppShell extends ConsumerStatefulWidget {
     'Rekening',
     'Rekap',
     'Hutang',
-    'Scan AI',
+    'Anggaran',
   ];
 
   @override
@@ -44,7 +44,7 @@ class _AppShellState extends ConsumerState<AppShell>
     WalletListScreen(),
     ReportScreen(),
     DebtListScreen(),
-    ScanScreen(),
+    BudgetScreen(),
   ];
 
   @override
@@ -88,10 +88,10 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   Widget build(BuildContext context) {
-    // Transaksi, Rekap, dan Scan AI membawa bilah judulnya sendiri (ikon
-    // ekspor/riwayat, ikon konfigurasi rekap, tombol pengaturan). Kerangka
-    // tidak menggambar bilah kedua di atasnya.
-    final ownsAppBar = _index == 0 || _index == 2 || _index == 4;
+    // Transaksi dan Rekap membawa bilah judulnya sendiri (ikon ekspor/riwayat
+    // dan ikon konfigurasi rekap). Kerangka tidak menggambar bilah kedua di
+    // atasnya; Anggaran memakai bilah kerangka.
+    final ownsAppBar = _index == 0 || _index == 2;
 
     return Scaffold(
       appBar: ownsAppBar
@@ -138,9 +138,9 @@ class _AppShellState extends ConsumerState<AppShell>
             label: 'Hutang',
           ),
           NavigationDestination(
-            icon: Icon(Icons.document_scanner_outlined),
-            selectedIcon: Icon(Icons.document_scanner),
-            label: 'Scan AI',
+            icon: Icon(Icons.savings_outlined),
+            selectedIcon: Icon(Icons.savings),
+            label: 'Anggaran',
           ),
         ],
       ),

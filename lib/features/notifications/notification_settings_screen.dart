@@ -121,7 +121,7 @@ class _NotificationSettingsScreenState
           Text(
             'Spendly hanya membaca notifikasi dari aplikasi di atas, tanpa '
             'mengirim teksnya ke server. Nominal dan arah uang dibaca luring '
-            'oleh aturan di perangkat.',
+            'oleh aturan di perangkat; arah masih bisa diubah saat konfirmasi.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 24),

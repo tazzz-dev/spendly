@@ -11,6 +11,7 @@ class ReportLine {
     required this.amount,
     this.title,
     this.category,
+    this.date,
   });
 
   final TxKind kind;
@@ -20,6 +21,9 @@ class ReportLine {
 
   final String? title;
   final String? category;
+
+  /// Tanggal lokal `YYYY-MM-DD`, dipakai daftar transaksi terbesar.
+  final String? date;
 }
 
 /// Satu baris rincian: label, total, dan porsinya terhadap keseluruhan.
@@ -109,6 +113,39 @@ class ReportBreakdown {
     }
 
     return items;
+  }
+
+  /// Judul-judul di dalam satu kategori, untuk buka-tutup rincian.
+  ///
+  /// [category] dibandingkan dengan [labelOf] sehingga kategori kosong tetap
+  /// cocok dengan "Tanpa Kategori".
+  static List<BreakdownItem> titlesIn({
+    required Iterable<ReportLine> lines,
+    required TxKind kind,
+    required String category,
+    int limit = ReportRules.breakdownLimit,
+  }) {
+    final filtered = lines.where(
+      (line) => line.kind == kind && labelOf(line, byTitle: false) == category,
+    );
+    return build(lines: filtered, kind: kind, byTitle: true, limit: limit);
+  }
+
+  /// [limit] baris dengan nominal terbesar untuk satu jenis, terbesar dulu.
+  ///
+  /// Seri dipecah menurut judul agar urutannya stabil setiap kali layar dibuka.
+  static List<ReportLine> topLines({
+    required Iterable<ReportLine> lines,
+    required TxKind kind,
+    int limit = 5,
+  }) {
+    final selected = lines.where((line) => line.kind == kind).toList()
+      ..sort((a, b) {
+        final byAmount = b.amount.abs().compareTo(a.amount.abs());
+        if (byAmount != 0) return byAmount;
+        return labelOf(a, byTitle: true).compareTo(labelOf(b, byTitle: true));
+      });
+    return selected.take(limit).toList(growable: false);
   }
 
   /// Label kelompok sebuah baris, dengan sebutan cadangan bila kosong.

@@ -1,6 +1,6 @@
 # Spesifikasi Fungsional — Aplikasi Pencatatan Keuangan
 
-Versi 1.1 · Dasar: analisis statis **Sepran 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.14–§5.16
+Versi 1.2 · Dasar: analisis statis **Sepran 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.7 dan §5.14–§5.16
 
 ## 0. Cara membaca dokumen ini
 
@@ -261,20 +261,24 @@ terpisah dari saldo dan Rekap.
 
 ### 5.7 Anggaran
 
-**Jawaban: fitur Anggaran tidak ada di antarmuka aplikasi.**
-
-Menu bawah hanya berisi lima tab: **Transaksi, Rekening, Rekap, Hutang, Setting**.
-Menu Setting berisi delapan butir (lihat §5.12), dan tidak ada Anggaran di
-antaranya. Jadi dugaan pada versi sebelumnya dokumen ini salah.
+**Status: sudah berjalan sebagai tab utama.** Slot tab kelima yang sebelumnya
+dipakai Scan AI kini dipakai **Anggaran**. Fitur ini tidak ada di Sepran, jadi
+seluruh bentuknya adalah keputusan kita (bukan paritas).
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
-| A-1 | Teks antarmuka Anggaran **memang ada** di berkas bahasa aplikasi. | `[x]` `id-ID.json` |
-| A-2 | Tetapi **tidak ada menu, tab, maupun tombol Anggaran** di versi 5.2.2. | `[x]` |
-| A-3 | **Tidak ada tabel `budget` di SQLite.** | `[x]` |
-| A-4 | Kesimpulan: fitur ini **belum dirilis** — teksnya sudah disiapkan di kode, tapi belum dipasang ke antarmuka. | `[x]` |
-| A-5 | Karena itu anggaran **bukan bagian dari paritas**. Kita pindahkan ke §11 sebagai fitur pembeda. | `[★]` |
-| A-6 | Bila dibangun: disimpan di SQLite bersama data lain, bukan di penyimpanan terpisah. | `[★]` |
+| A-1 | Anggaran disimpan di tabel `budgets` dan daftar kategorinya di `budget_categories`, bersama data lain di SQLite. Tidak ada penyimpanan terpisah. | `[★]` |
+| A-2 | Satu anggaran boleh mencakup **beberapa kategori**. Sebuah kategori hanya boleh ada di satu anggaran aktif supaya pengeluaran tidak dihitung dua kali. Kategori dicocokkan tanpa membedakan huruf besar/kecil dan spasi tepi, sehingga "Makan", "makan", dan " Makan " dianggap sama. | `[★]` |
+| A-3 | Setiap anggaran punya periode **Mingguan** (Senin–Minggu) atau **Bulanan** (tanggal 1–akhir bulan). Periode berulang otomatis; tidak perlu membuat ulang tiap minggu/bulan. | `[★]` |
+| A-4 | Pemakaian dihitung dari transaksi **pengeluaran** yang kategorinya termasuk dalam anggaran, pada periode berjalan, lalu dijumlahkan terhadap satu batas. Pemasukan, pindah saldo, koreksi saldo, dan baris cermin hutang tidak dihitung. | `[★]` |
+| A-5 | Kartu anggaran menampilkan daftar kategori yang digabung (`Makan + Transportasi`), periode, `terpakai dari batas`, sisa, bilah progres, dan rentang tanggal. Bila pemakaian melewati batas, sisa menjadi negatif dan kartu diberi warna peringatan. | `[★]` |
+| A-6 | Ambang peringatan bawaan 80% dari batas. Angka ini disimpan di `warn_percent` dan bisa diubah lewat data/sinkronisasi. | `[★]` |
+| A-7 | Anggaran baru atau perubahan dibuat lewat form: kotak kategori menampilkan chip kategori terpilih, membuka lembar pilih kategori jamak, dan menerima kategori baru. Nominal harus > 0. Menyimpan kategori yang sudah dipakai anggaran lain ditolak dengan pesan jelas. | `[★]` |
+| A-8 | Menghapus anggaran bersifat hapus lunak, termasuk baris kategorinya. Transaksi yang sudah ada tidak ikut terhapus. | `[★]` |
+
+> **Catatan navigasi.** Modul Scan AI (§5.15) tidak lagi menjadi tab utama.
+> Kodenya tetap tersimpan, tetapi tidak dapat dibuka dari navigasi saat ini.
+> Tab bawah: **Transaksi, Rekening, Rekap, Hutang, Anggaran**.
 
 ### 5.8 Rekap dan Laporan
 
@@ -285,8 +289,8 @@ antaranya. Jadi dugaan pada versi sebelumnya dokumen ini salah.
 | L-1 | Kartu ringkasan bulanan berisi **lima baris berurutan**: Pengeluaran, Pemasukan (bertanda `+`, hijau), Selisih, **Hutang Piutang**, **Koreksi Saldo**. | `[x]` |
 | L-1b | **Hutang Piutang dan Koreksi Saldo ikut tampil di rekap** sebagai baris tersendiri. Ini koreksi dari versi sebelumnya dokumen ini, yang tidak menyebutkannya sama sekali. | `[x]` |
 | L-1c | Saldo Awal, Saldo Akhir, dan Sisa Saldo tidak muncul pada kartu bulanan. Kemungkinan ada di tab **Realtime**. | `[?]` perlu tangkapan layar tab Realtime |
-| L-2 | Rincian disajikan dalam tiga cara: **Grafik**, **per Kategori**, **per Judul**. | `[x]` |
-| L-3 | Empat daftar rincian: Pengeluaran per Kategori, Pengeluaran per Judul, Pemasukan per Kategori, Pemasukan per Judul. | `[x]` |
+| L-2 | Rincian disajikan sebagai **grafik**, **per kategori yang bisa dibuka per judul**, dan **transaksi terbesar**. | `[x]` + `[★]` |
+| L-3 | Rekap Detail menampilkan ringkasan, perbandingan periode, tren harian, rincian per kategori dengan drilldown per judul, dan lima transaksi terbesar. Daftar per judul terpisah diganti drilldown; ini penyimpangan sadar dari bentuk lama. | `[★]` |
 | L-4 | Ada baris **"Pengeluaran Lainnya"** untuk pengelompokan sisa. | `[x]` |
 | L-5 | Ada **rata-rata per hari**. | `[x]` |
 | L-6 | Ada halaman **Tren Aset**. | `[x]` |
@@ -298,7 +302,11 @@ antaranya. Jadi dugaan pada versi sebelumnya dokumen ini salah.
 | L-11 | Grafik memakai pie/bar/line. | `[?]` jenis tepatnya belum dibaca |
 | L-12 | Bila kita memakai pustaka grafik pihak ketiga, **periksa lisensinya lebih dulu**. Sepran memakai Syncfusion yang berlisensi komersial. | `[★]` |
 | L-13 | Tab **Bulanan** menampilkan **daftar kartu per bulan** (Okt, Sep, Agu, Jul, …) dalam satu gulir ke bawah — bukan satu bulan dengan tombol pindah bulan. | `[x]` |
-| L-14 | Ikon **gerigi** di kanan atas halaman Rekap membuka halaman **"Konfigurasi Rekap"**. | `[x]` |
+| L-14 | Ikon **insights** di kanan atas halaman Rekap membuka **Rekap Detail** periode berjalan; ikon **tune** membuka **"Konfigurasi Rekap"**. | `[x]` + `[★]` |
+| L-15 | Rekap Detail menampilkan perbandingan dengan periode sebelumnya: siklus Realtime/Bulanan dibanding siklus penuh sebelumnya; rekap custom dibanding bulan kalender sebelumnya sebanyak cakupan bulan rentangnya. | `[★]` |
+| L-16 | Persentase perubahan hanya dihitung bila pembanding positif. Pembanding nol menampilkan **"baru"** bila nilai sekarang bergerak, atau **"—"** bila keduanya nol. | `[★]` |
+| L-17 | Rekap Detail menyediakan ekspor **CSV** tiga kolom `Bagian; Label; Nominal`, memakai titik koma, BOM UTF-8, nominal angka polos, dan lembar berbagi sistem. | `[★]` |
+| L-18 | Hanya rekap siklus yang boleh berpindah periode sebelumnya/berikutnya; rekap custom tetap pada rentang yang dibuka. | `[★]` |
 
 ### 5.9 Riwayat dan Pencarian
 
@@ -333,6 +341,7 @@ Aturan impor (X-7 dan X-12):
 | X-13 | Saldo pada `wallet_balances` boleh berupa teks desimal dan dibulatkan ke rupiah utuh. **Saldo awal** tiap rekening = saldo target dikurangi jumlah mutasi bertanda rekening itu; pindah saldo mengurangi asal dan menambah tujuan. Dengan begitu saldo akhir sesudah impor sama dengan target. | `[★]` |
 | X-14 | Setiap rekening di berkas dipetakan ke rekening lama **atau** dibuat baru (bawaan: buat baru dengan saldo awal hasil hitung; bila nama itu sudah ada, rekening lama yang dipilih supaya tidak bentrok). Saldo awal rekening lama tidak diubah. Nama rekening dibandingkan tanpa memandang besar-kecil huruf. | `[★]` |
 | X-15 | Pratinjau JSON menampilkan jumlah transaksi, rentang tanggal, pemasukan, pengeluaran, jumlah transfer, serta per rekening: saldo target, saldo awal hitung, dan jumlah transaksi. Baris tidak valid dilewati dan dihitung; transfer tanpa rekening tujuan yang berbeda ditolak. Seluruh impor berada dalam **satu transaksi basis data**; kedua baris transfer masuk dengan `transfer_group_id` unik. | `[★]` aman untuk berkas besar |
+| X-16 | **Ekspor CSV dari Rekap Detail**: tiga kolom `Bagian; Label; Nominal`, titik koma, BOM UTF-8, nominal angka polos. Berkas dibagikan lewat lembar berbagi sistem. | `[★]` cepat diproses spreadsheet |
 
 ### 5.11 Backup dan Restore
 
@@ -365,7 +374,7 @@ Aturan impor (X-7 dan X-12):
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
 | ST-1 | Menu Setting berisi **tepat delapan butir** di atas, tidak lebih. | `[x]` |
-| ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Sama seperti Anggaran, fitur ini belum dirilis ke antarmuka. | `[x]` |
+| ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Fitur ini belum dirilis ke antarmuka Sepran. | `[x]` |
 | ST-3 | **Tampilkan Angka Desimal** berupa sakelar dan **aktif secara bawaan**. Format angka: ribuan dipisah **titik**, desimal dipisah **koma**, dua angka di belakang koma. | `[x]` |
 | ST-4 | **Warna Tema**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih juga saat pertama membuka aplikasi. | `[x]` |
 | ST-5 | **Bahasa**: Indonesia, Inggris, Thailand. | `[x]` |
@@ -373,7 +382,7 @@ Aturan impor (X-7 dan X-12):
 | ST-7 | Tidak ada "Beri penilaian" maupun "Ikuti kami" di daftar Setting. | `[x]` |
 | ST-8 | Tidak ada pengaturan awal minggu, format tanggal, atau mata uang utama. | `[x]` |
 | ST-9 | **Kita tetap sediakan PIN** meski Sepran tidak punya. Mengunci aplikasi keuangan adalah kebutuhan nyata, dan ongkosnya murah. | `[★]` |
-| ST-10 | Menu Pengaturan dibuka lewat **ikon roda gigi di kiri atas header**, bukan tab bawah. Tab bawah: Transaksi, Rekening, Rekap, Hutang, **Scan AI**. | `[★]` |
+| ST-10 | Menu Pengaturan dibuka lewat **ikon roda gigi di kiri atas header**, bukan tab bawah. Tab bawah: Transaksi, Rekening, Rekap, Hutang, **Anggaran**. | `[★]` |
 | ST-11 | Selain delapan butir Sepran, halaman Pengaturan memuat tambahan kita: **Sinkronisasi & Akun** (§5.16), **Notifikasi Otomatis** (§5.14), dan impor dari Sepran. Tambahan diletakkan terpisah agar paritas tetap mudah diperiksa. | `[★]` |
 
 ### 5.13 Onboarding, Iklan, dan Versi Pro
@@ -407,7 +416,7 @@ otomatis.
 | N-6 | Arah uang ditentukan dari kata kerja/frasa: transfer/pembayaran/QRIS/debit menjadi pengeluaran; transfer masuk/dana masuk/kredit/refund/top up saldo/telah diterima menjadi pemasukan. Bila arah tidak dapat dipastikan, notifikasi dibuang. Aturan ini konservatif: lebih baik tidak ada draft daripada nominal atau arah yang salah. | `[★]` |
 | N-7 | Hasil parsing menjadi **draft pending**. Draft menampung aplikasi, judul/isi asli, nominal positif, arah, tanggal lokal `YYYY-MM-DD`, jam opsional, dan rekening hasil pemetaan (bila ada). | `[★]` |
 | N-8 | Inbox Notifikasi menampilkan draft pending terbaru lebih dulu, dengan badge jumlah pada ikon lonceng. Draft dapat digeser ke kiri untuk diabaikan. | `[★]` |
-| N-9 | Konfirmasi mewajibkan **judul**, **kategori**, dan **rekening**. Tanggal, jam, nominal, dan arah mengikuti notifikasi dan tidak diubah di layar ini. | `[★]` |
+| N-9 | Konfirmasi mewajibkan **judul**, **kategori**, dan **rekening**. Tanggal, jam, dan nominal mengikuti notifikasi. **Arah uang terisi dari hasil parser tetapi dapat diubah pengguna** lewat pemilih Pemasukan/Pengeluaran; arah final disimpan ke draft dan dipakai untuk transaksi. | `[★]` |
 | N-10 | Setelah disetujui, satu baris `transactions` dibuat lewat `TransactionRepository.createSimple`, dengan keterangan `Dari notifikasi <aplikasi>`. Draft menjadi `approved` dan menyimpan ID transaksi. | `[★]` |
 | N-11 | Mengabaikan draft mengisi status `ignored` dan `deleted_at`; baris tidak dihapus permanen. Draft `approved` tetap tersimpan sebagai jejak. | `[★]` |
 | N-12 | Pemetaan paket aplikasi ke rekening disimpan di `account_notification_mappings`. Satu paket hanya punya satu pemetaan aktif; mengganti rekening memakai baris yang sama, melepas pemetaan mengisi `deleted_at`. | `[★]` |
@@ -427,7 +436,11 @@ tanpa pemberitahuan. Karena itu layar konfirmasi selalu ditampilkan dan nominal
 tidak pernah langsung masuk ke saldo. BCA, Mandiri, dan BRImo belum tersedia di
 perangkat uji, sehingga contoh teksnya baru diuji lewat unit test parser.
 
-### 5.15 Scan AI — Membaca Transaksi dari Tangkapan Layar
+### 5.15 Scan AI — Modul OCR (di luar navigasi utama)
+
+**Status: modul tidak lagi menjadi tab utama.** Slot tab kelima sekarang
+dipakai Anggaran (§5.7). Kode dan aturannya tetap tersimpan, tetapi fitur ini
+tidak bisa dibuka dari navigasi sampai dipasang kembali.
 
 Fitur ini **tidak ada di Sepran**. Tujuannya memindahkan riwayat mutasi dari
 tangkapan layar e-wallet atau m-banking menjadi transaksi, tanpa mengetik satu
@@ -436,7 +449,7 @@ per satu. Semua pembacaan berjalan di perangkat dan hasilnya selalu berupa
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
-| SC-1 | Hanya Android dan iOS. Di web, tab Scan AI tetap ada tetapi menjelaskan bahwa mesin OCR lokal tidak tersedia di peramban. | `[★]` |
+| SC-1 | Hanya Android dan iOS. Di web, layar Scan AI menjelaskan bahwa mesin OCR lokal tidak tersedia di peramban. | `[★]` |
 | SC-2 | Sumber gambar: galeri (boleh banyak sekaligus, termasuk satu tangkapan layar panjang) atau kamera untuk satu foto. | `[★]` |
 | SC-3 | OCR memakai Google ML Kit **di perangkat**. Gambar dan teks tidak pernah diunggah ke server mana pun. | `[★]` |
 | SC-4 | Teks hasil OCR dipecah baris demi baris. Parser mengenali tanggal (`18/10/2026`, `18 Okt 2026`, `2026-10-18`), jam `HH:mm`, nominal `Rp`/`IDR` dengan pemisah ribuan titik atau koma, serta arah uang dari kata kunci (masuk/kredit/terima melawan keluar/debit/bayar). | `[★]` |
@@ -447,7 +460,7 @@ per satu. Semua pembacaan berjalan di perangkat dan hasilnya selalu berupa
 | SC-9 | Baris yang dicentang ditulis sekaligus dalam **satu transaksi basis data** lewat `TransactionRepository.createMany`, dengan keterangan `Dari Scan AI`. Bila satu baris tidak sah, tidak ada yang tersimpan. | `[★]` |
 | SC-10 | Gambar tidak disalin ke penyimpanan aplikasi; hanya teks hasil OCR yang dipakai selama layar terbuka. | `[★]` |
 | SC-11 | Bila teks terbaca tetapi tidak ada transaksi yang dikenali, pengguna diberi pilihan melihat teks aslinya untuk mendiagnosis gambar. | `[★]` |
-| SC-12 | Mesin OCR dimuat **malas**, saat tab Scan AI dipakai pertama kali. Cold start tidak menunggu model. | `[★]` |
+| SC-12 | Mesin OCR dimuat **malas**, saat layar Scan AI dipakai pertama kali. Cold start tidak menunggu model. | `[★]` |
 | SC-13 | Sumber mutasi (mis. DANA, OVO, GoPay, ShopeePay, BCA, Mandiri, BRImo, Blu) dideteksi dari teks OCR. Karena tangkapan layar Activity DANA tidak selalu memuat kata "DANA", frasa khas `Search send money` juga dipakai sebagai penandanya. Bila pengguna punya rekening dengan nama yang cocok, rekening itu dipilih otomatis untuk semua baris; pengguna tetap bisa menggantinya. Deteksi sumber **tidak** membuat baris dianggap baru. | `[★]` |
 | SC-14 | Saat pratinjau dibuka, aplikasi membaca transaksi yang sudah tercatat pada rentang tanggal hasil scan. Baris dengan tanggal, arah, dan nominal yang sama dianggap **kemungkinan duplikat**, lalu dilepas centangnya. Pencocokan dibatasi ke dompet yang dipilih atau terdeteksi bila diketahui, supaya nominal sama di dompet lain tidak salah dianggap duplikat; pindah saldo ikut dihitung, koreksi saldo tidak. Judul tidak dipakai sebagai syarat karena judul hasil OCR sering berbeda dari judul yang diketik pengguna. Setiap transaksi lama hanya dipasangkan dengan satu baris scan. Pengguna tetap boleh mencentang ulang bila yakin. | `[★]` |
 | SC-15 | Tepat sebelum menyimpan, riwayat dibaca ulang dari basis data. Bila baris yang dipilih masih cocok dengan transaksi lama, muncul konfirmasi "Mungkin sudah tercatat"; membatalkan konfirmasi melepas centang baris tersebut. | `[★]` |
@@ -465,7 +478,7 @@ yang sama bisa dibuka di perangkat lain dan di versi web.
 | SY-2 | Kredensial Supabase diberikan saat membangun aplikasi (`--dart-define=SUPABASE_URL`, `--dart-define=SUPABASE_ANON_KEY`). Tidak ada kunci di dalam kode. Build tanpa kredensial menampilkan "belum aktif di build ini". | `[★]` |
 | SY-3 | Login memakai OAuth Google lewat Supabase dengan alur PKCE. Di Android/iOS halaman login dibuka di peramban dan kembali lewat skema `io.supabase.spendly://login-callback`; di web kembali ke asal halaman. | `[★]` |
 | SY-4 | Sinkronisasi dua arah, dipicu manual dari halaman Sinkronisasi. Tidak ada sinkronisasi latar diam-diam. | `[★]` |
-| SY-5 | Tabel yang disinkronkan: `wallets`, `debts`, `budgets`, `custom_reports`, `transactions`, `debt_entries`. `app_settings` tidak ikut (pilihan perangkat), begitu pula draft notifikasi (hanya milik ponsel yang menerimanya). | `[★]` |
+| SY-5 | Tabel yang disinkronkan: `wallets`, `debts`, `budgets`, `budget_categories`, `custom_reports`, `transactions`, `debt_entries`. `app_settings` tidak ikut (pilihan perangkat), begitu pula draft notifikasi (hanya milik ponsel yang menerimanya). | `[★]` |
 | SY-6 | Tarik dan kirim bersifat inkremental memakai penanda `updated_at` per tabel yang disimpan di `app_settings`, dengan tumpang tindih 120 detik untuk jam perangkat yang sedikit mundur. | `[★]` |
 | SY-7 | Konflik diselesaikan **last write wins** menurut `updated_at`: versi cloud hanya menimpa baris lokal bila lebih baru. Penghapusan tetap hapus lunak, sehingga `deleted_at` ikut tersinkron. | `[★]` |
 | SY-8 | Bila perangkat ini terakhir disinkronkan dengan akun Google lain, data **tidak** digabung diam-diam. Pengguna diminta memilih "Pakai akun ini" (data lokal diunggah ke akun baru) atau keluar. | `[★]` |
@@ -577,12 +590,12 @@ Diisi setelah paritas MVP tercapai. Kandidat yang relevan dengan temuan:
 - Impor satu arah dari Sepran lewat berkas Excel — **sudah ada** (X-7).
 - Impor satu arah dari HP Sepran lewat berkas JSON, lengkap dengan saldo tiap rekening — **sudah ada** (X-12).
 - **Auto-capture transaksi dari notifikasi Android** untuk BCA, Livin Mandiri, BRImo, GoPay, OVO, DANA, ShopeePay, dan blu — **sudah ada** (§5.14).
-- **Scan AI: membaca transaksi dari tangkapan layar** dengan OCR lokal, lalu menyimpannya massal setelah dikonfirmasi — **sudah ada** (§5.15).
+- **Scan AI: modul OCR tangkapan layar** untuk membaca transaksi massal setelah dikonfirmasi — **tersedia sebagai modul**, tetapi tidak lagi menjadi tab utama (§5.15).
 - **Sinkronisasi opsional ke cloud dengan login Google** dan versi web yang memakai akun yang sama — **sudah ada** (§5.16).
 - Ringkasan bulanan otomatis yang dikirim sebagai notifikasi di akhir bulan.
 - Koreksi otomatis usulan kategori saat mengetik judul, dilatih dari riwayat pengguna sendiri.
 - Backup lokal terenkripsi yang dapat dipindahkan antar perangkat tanpa akun.
-- **Anggaran**, lengkap dengan sisa yang terbawa antar periode. Teksnya sudah ada di Sepran tapi fiturnya belum dirilis (§5.7), jadi ini lapangan yang masih kosong.
+- **Anggaran per kategori** dengan periode mingguan/bulanan, sisa yang dihitung dari pengeluaran nyata, dan peringatan saat mendekati batas — **sudah ada** (§5.7).
 
 ---
 
@@ -590,6 +603,7 @@ Diisi setelah paritas MVP tercapai. Kandidat yang relevan dengan temuan:
 
 - [ ] Modul 5.1 sampai 5.6 berjalan penuh, termasuk empat jenis pergerakan uang.
 - [ ] Rekap Realtime dan Bulanan berjalan, dengan tiga cara penyajian (grafik, kategori, judul).
+- [x] Anggaran per kategori berjalan dengan periode mingguan/bulanan dan sisa dari pengeluaran nyata (§5.7).
 - [ ] Riwayat dan pencarian berjalan.
 - [ ] Ekspor Excel dan PDF berjalan dan gratis.
 - [ ] Impor dari Sepran berjalan lewat berkas Excel dan JSON.

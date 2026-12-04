@@ -36,6 +36,24 @@ class ReportScreen extends ConsumerWidget {
           actions: [
             const NotificationInboxButton(),
             IconButton(
+              key: const Key('open_report_detail'),
+              // Rekap Detail membawa seluruh analisis periode berjalan:
+              // perbandingan, tren harian, rincian kategori, dan transaksi
+              // terbesar. Ikon ini pintu masuk yang selalu terlihat.
+              icon: const Icon(Icons.insights_outlined),
+              tooltip: 'Rekap Detail',
+              onPressed: () {
+                final config =
+                    ref.watch(reportConfigProvider).value ??
+                    const ReportConfig();
+                final range = ReportRange.cycleOf(
+                  AppDate.today(),
+                  config.startDay,
+                );
+                _openDetail(context, range, range.label, cycle: true);
+              },
+            ),
+            IconButton(
               // Ikon tune, bukan gerigi: gerigi kiri atas sudah menjadi
               // pengaturan aplikasi. Yang ini khusus Konfigurasi Rekap.
               icon: const Icon(Icons.tune_outlined),
@@ -185,7 +203,8 @@ class _RealtimeTab extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _openDetail(context, range, range.label),
+                      onPressed: () =>
+                          _openDetail(context, range, range.label, cycle: true),
                       icon: const Icon(Icons.list_alt_outlined),
                       label: const Text('Rincian'),
                     ),
@@ -253,7 +272,8 @@ class _MonthlyTab extends ConsumerWidget {
               title: range.label,
               summary: summary,
               money: money,
-              onTap: () => _openDetail(context, range, range.label),
+              onTap: () =>
+                  _openDetail(context, range, range.label, cycle: true),
             ),
           );
         }
@@ -415,10 +435,16 @@ class _ErrorText extends StatelessWidget {
   }
 }
 
-void _openDetail(BuildContext context, ReportRange range, String title) {
+void _openDetail(
+  BuildContext context,
+  ReportRange range,
+  String title, {
+  bool cycle = false,
+}) {
   Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) => ReportDetailScreen(range: range, title: title),
+      builder: (_) =>
+          ReportDetailScreen(range: range, title: title, cycle: cycle),
     ),
   );
 }

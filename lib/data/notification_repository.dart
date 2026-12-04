@@ -210,10 +210,13 @@ class NotificationRepository {
 
   /// Menyetujui draft dan menulis transaksi resmi.
   ///
-  /// Judul dan kategori wajib diisi pengguna. Rekening boleh berbeda dari
-  /// hasil pemetaan bila pengguna memilih rekening lain di layar konfirmasi.
+  /// Judul dan kategori wajib diisi pengguna. [type] adalah arah yang dipilih
+  /// di layar konfirmasi; ia boleh berbeda dari hasil parser dan ikut
+  /// disimpan agar jejak draft sama dengan transaksi yang lahir. Rekening boleh
+  /// berbeda dari hasil pemetaan bila pengguna memilih rekening lain.
   Future<String> approve({
     required NotificationDraft draft,
+    required NotificationDraftType type,
     required String title,
     required String category,
     required String walletId,
@@ -245,7 +248,6 @@ class NotificationRepository {
         throw StateError('Draft sudah diproses atau tidak ditemukan');
       }
 
-      final type = NotificationDraftType.fromStorage(row.type);
       final transactionId = await _transactions.createSimple(
         kind: type.txKind,
         amount: row.amount,
@@ -263,6 +265,7 @@ class NotificationRepository {
       )..where((row) => row.id.equals(draft.id))).write(
         NotificationDraftsCompanion(
           status: const Value('approved'),
+          type: Value(type.storageValue),
           walletId: Value(walletId),
           approvedTransactionId: Value(transactionId),
           updatedAt: Value(now),

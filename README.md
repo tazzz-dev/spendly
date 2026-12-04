@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>Aplikasi pencatatan keuangan pribadi modern: Offline-First, bertenaga AI OCR, tangkap notifikasi otomatis, dan sinkronisasi cloud opsional.</b>
+  <b>Aplikasi pencatatan keuangan pribadi modern: Offline-First, anggaran per kategori, tangkap notifikasi otomatis, dan sinkronisasi cloud opsional.</b>
 </p>
 
 <p align="center">
@@ -29,22 +29,31 @@ multi-perangkat jika diinginkan.
 - **Data milik pengguna** — tanpa akun wajib, tanpa iklan, tanpa pelacakan.
 - **Bekerja tanpa internet** — seluruh fitur inti berjalan dari SQLite lokal.
 - **Cloud opsional** — aktifkan Supabase + Google Login hanya bila perlu.
-- **516 test otomatis** menjaga aturan saldo, migrasi, OCR, dan notifikasi.
+- **500+ test otomatis** menjaga aturan saldo, migrasi, notifikasi, rekap, dan anggaran.
+
+**Navigasi utama:** Transaksi · Rekening · Rekap · Hutang · Anggaran.
+Pengaturan dibuka lewat ikon gerigi di header; di dalamnya ada Impor,
+Sinkronisasi, Notifikasi Otomatis, pengingat, dan hapus data.
 
 ---
 
 ## ✨ Fitur Unggulan
 
-### 1. 🤖 AI Screenshot Scanner (OCR Mutasi)
+### 1. 🎯 Anggaran per Kategori
 
-- Pindai riwayat transaksi e-wallet (DANA, GoPay, OVO, ShopeePay) atau
-  m-banking cukup dari satu atau beberapa screenshot sekaligus.
-- Ekstraksi nominal, tanggal, jam, dan keterangan secara otomatis dengan
-  Google ML Kit di perangkat — gambar tidak dikirim ke server.
-- Pratinjau dan edit batch sebelum disimpan: kategori bisa ditulis bebas,
-  arah masuk/keluar diatur per baris atau sekaligus, dompet sumber dideteksi
-  otomatis, dan baris yang sudah tercatat ditandai sebagai duplikat.
-- Tombol **Lihat foto sumber** membuka gambar asli untuk memeriksa detail.
+- Tentukan batas pengeluaran sendiri untuk satu atau beberapa kategori
+  sekaligus. Contoh: Makan + Transportasi Rp500.000 per minggu.
+- Kotak kategori menampilkan chip semua kategori yang dipilih; buka lembar
+  pilih untuk mencentang beberapa kategori atau mengetik kategori baru.
+- Pilih periode **Mingguan** (Senin–Minggu) atau **Bulanan** (tanggal 1–akhir
+  bulan). Anggaran berulang otomatis, tidak perlu dibuat ulang.
+- Sisa dihitung langsung dari gabungan transaksi pengeluaran kategori-kategori
+  itu pada periode berjalan: `Rp50.000 dari Rp500.000`, sisa `Rp450.000`.
+- Satu kategori hanya boleh masuk satu anggaran aktif agar pengeluaran tidak
+  dihitung dua kali.
+- Bilah progres berubah warna saat pemakaian mencapai 80% dan saat melewati
+  batas. Pindah saldo, koreksi saldo, dan pemasukan tidak ikut mengurangi
+  anggaran.
 
 ### 2. 🔔 Auto-Capture Notifikasi Android
 
@@ -72,7 +81,10 @@ multi-perangkat jika diinginkan.
   (`fl_chart`).
 - Laporan per kategori, bulanan, mingguan, harian, hingga rentang tanggal
   kustom.
-- Ringkasan tren aset dan kartu ringkasan yang mengikuti filter aktif.
+- **Rekap Detail** dengan perbandingan periode, tren harian, kategori yang bisa
+  dibuka per judul, dan lima transaksi terbesar.
+- Ekspor **CSV** dari Rekap Detail, plus ringkasan tren aset dan kartu ringkasan
+  yang mengikuti filter aktif.
 
 ### 5. 🎯 Pelacak Hutang & Piutang
 
@@ -93,8 +105,6 @@ multi-perangkat jika diinginkan.
 - Ekspor laporan keuangan ke **Excel (.xlsx)** dan **PDF** untuk rentang
   tanggal pilihan.
 - Impor riwayat transaksi dari Sepran dalam format Excel maupun JSON.
-- Backup dan restore dalam aplikasi belum tersedia; gunakan ekspor berkala
-  sampai fitur tersebut dirilis.
 
 ---
 
@@ -105,9 +115,8 @@ multi-perangkat jika diinginkan.
 | Framework | Flutter (Dart SDK `^3.13.5`) |
 | State Management | Flutter Riverpod |
 | Local Database | Drift + SQLite (`drift_flutter`, `sqlite3`) |
-| Navigation | GoRouter |
+| Navigation | Material Navigator |
 | Charts | FL Chart |
-| AI / OCR | Google ML Kit Text Recognition (on-device) |
 | Background Task | Android `NotificationListenerService` + `BOOT_COMPLETED` |
 | Notifikasi Lokal | `flutter_local_notifications` + `timezone` |
 | Cloud Sync (opsional) | Supabase + Google OAuth |
@@ -167,13 +176,6 @@ flutter run \
 Panduan skema dan batasan sinkronisasi ada di
 [docs/SINKRONISASI.md](docs/SINKRONISASI.md).
 
-### Catatan Build Release Android
-
-Release Android sengaja mematikan R8 (`isMinifyEnabled = false`) karena R8
-memangkas kelas ML Kit yang dibaca lewat refleksi dan membuat OCR gagal dengan
-`NullPointerException`. Konsekuensinya ukuran APK sedikit lebih besar, tetapi
-Scan AI tetap stabil.
-
 ### Menandatangani APK Release
 
 Agar update bisa dipasang menimpa aplikasi lama **tanpa menghapus data**, build
@@ -194,7 +196,6 @@ Untuk menjalankan fitur otomatisasi penuh:
 - **Akses Notifikasi (Notification Access):** aktifkan di
   *Pengaturan HP > Aplikasi > Akses Khusus > Akses Notifikasi* agar Spendly
   dapat membaca draft transaksi e-wallet/bank.
-- **Izin Foto & Galeri:** diperlukan untuk fitur Scan AI / OCR tangkapan layar.
 - **Optimasi Baterai:** matikan pembatasan baterai (*Don't optimize*) agar
   service background tidak dimatikan paksa oleh sistem.
 - **Izin Notifikasi (Android 13+):** diperlukan untuk pengingat harian.
@@ -205,18 +206,17 @@ Untuk menjalankan fitur otomatisasi penuh:
 
 ```text
 lib/
-├── app/                # Bootstrap, router GoRouter, tema, dan shell navigasi
+├── app/                # Bootstrap, tema, dan shell navigasi
 ├── core/               # Utilitas format uang/tanggal dan palet warna
 ├── data/
 │   ├── db/             # Skema tabel Drift & migrasi SQLite
-│   ├── ocr/            # Mesin OCR ML Kit dan penyusun ulang teks
 │   └── sync/           # Klien sinkronisasi Supabase (opsional)
 ├── domain/             # Model, aturan saldo, parser notifikasi/mutasi
 ├── features/
+│   ├── budgets/        # Anggaran per kategori (mingguan/bulanan)
 │   ├── debts/          # Hutang & piutang (Normal dan Target/Cicilan)
 │   ├── notifications/  # Inbox draft dan pengaturan auto-capture
-│   ├── reports/        # Rekap, grafik, dan laporan kustom
-│   ├── scan/           # Scan AI: pilih gambar, OCR, dan pratinjau
+│   ├── reports/        # Rekap, detail, grafik, dan laporan kustom
 │   ├── settings/       # Pengaturan, pengingat, impor, dan sinkronisasi
 │   ├── transactions/   # Transaksi, transfer, ekspor, dan riwayat
 │   └── wallets/        # Daftar dan form rekening/dompet

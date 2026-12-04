@@ -200,6 +200,28 @@ class Budgets extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Kategori yang dicakup satu anggaran.
+///
+/// Satu anggaran boleh mencakup beberapa kategori, misalnya Makan dan
+/// Transportasi. Pemakaian kategori-kategori itu dijumlahkan terhadap satu
+/// batas. Tabel terpisah dipakai supaya kategori tetap bisa dicari dan
+/// disinkronkan tanpa menyimpan daftar JSON di kolom teks.
+class BudgetCategories extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get budgetId => text().references(Budgets, #id)();
+
+  /// Nama kategori, selaras dengan `transactions.category`.
+  TextColumn get category => text()();
+
+  IntColumn get deletedAt => integer().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Rekap kustom yang disimpan. Nama asli Sepran: `laporan_data_harian`.
 /// Lihat SPEC L-8.
 class CustomReports extends Table {

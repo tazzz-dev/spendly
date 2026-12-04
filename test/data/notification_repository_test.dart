@@ -112,6 +112,7 @@ void main() {
 
     final txId = await notifications.approve(
       draft: draft,
+      type: draft.type,
       title: 'Kopi Kenangan',
       category: 'Makanan & Minuman',
       walletId: cashId,
@@ -139,6 +140,29 @@ void main() {
     expect(wallet.balance, -25000);
   });
 
+  test('arah draft dapat diubah menjadi pemasukan saat disetujui', () async {
+    await notifications.ingest(danaExpense());
+    final draft = (await pending()).single;
+
+    final txId = await notifications.approve(
+      draft: draft,
+      type: NotificationDraftType.income,
+      title: 'Cashback masuk',
+      category: 'Lainnya',
+      walletId: cashId,
+    );
+
+    final tx = await (db.select(
+      db.transactions,
+    )..where((row) => row.id.equals(txId))).getSingle();
+    expect(tx.amount, 25000);
+
+    final row = await (db.select(
+      db.notificationDrafts,
+    )..where((row) => row.id.equals(draft.id))).getSingle();
+    expect(row.type, NotificationDraftType.income.storageValue);
+  });
+
   test('menolak draft menyembunyikannya dari inbox', () async {
     await notifications.ingest(danaExpense());
     final draft = (await pending()).single;
@@ -160,6 +184,7 @@ void main() {
     expect(
       () => notifications.approve(
         draft: draft,
+        type: draft.type,
         title: '  ',
         category: 'Makanan',
         walletId: cashId,
@@ -169,6 +194,7 @@ void main() {
     expect(
       () => notifications.approve(
         draft: draft,
+        type: draft.type,
         title: 'Kopi',
         category: '',
         walletId: cashId,

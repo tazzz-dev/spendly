@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     Debts,
     DebtEntries,
     Budgets,
+    BudgetCategories,
     CustomReports,
     AppSettings,
     SchemaMigrations,
@@ -34,7 +35,8 @@ class AppDatabase extends _$AppDatabase {
   /// - 1: skema awal.
   /// - 2: kolom target pada `debts` (USULAN-HUTANG-TARGET §2.2).
   /// - 3: draft notifikasi dan pemetaan rekening (Auto-Capture Notifikasi).
-  static const int currentSchemaVersion = 3;
+  /// - 4: kategori jamak untuk anggaran (`budget_categories`).
+  static const int currentSchemaVersion = 4;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -63,6 +65,7 @@ class AppDatabase extends _$AppDatabase {
       for (final statement in [
         ..._indexStatements,
         ..._notificationIndexStatements,
+        ..._budgetCategoryIndexStatements,
       ]) {
         await customStatement(statement);
       }
@@ -102,6 +105,29 @@ class AppDatabase extends _$AppDatabase {
           [3, DateTime.now().millisecondsSinceEpoch],
         );
       }
+
+      // v3 → v4: satu anggaran boleh mencakup beberapa kategori. Anggaran
+      // lama disalin sebagai satu baris kategori, sehingga batas dan
+      // pemakaiannya tidak berubah.
+      if (from < 4) {
+        await m.createTable(budgetCategories);
+        for (final statement in _budgetCategoryIndexStatements) {
+          await customStatement(statement);
+        }
+        await customStatement('''
+          INSERT INTO budget_categories
+            (id, budget_id, category, deleted_at, created_at, updated_at)
+          SELECT 'legacy-' || id, id, category, deleted_at, created_at,
+                 updated_at
+          FROM budgets
+          WHERE category IS NOT NULL AND TRIM(category) <> ''
+          ''');
+        await customStatement(
+          'INSERT OR IGNORE INTO schema_migrations (version, applied_at) '
+          'VALUES (?, ?)',
+          [4, DateTime.now().millisecondsSinceEpoch],
+        );
+      }
     },
     beforeOpen: (details) async {
       // Menyalakan penegakan kunci asing. Ini jaring pengaman terakhir:
@@ -136,6 +162,15 @@ class AppDatabase extends _$AppDatabase {
     'CREATE UNIQUE INDEX idx_notification_mappings_package_active '
         'ON account_notification_mappings(package_name) '
         'WHERE deleted_at IS NULL',
+  ];
+
+  /// Index tabel kategori anggaran, dipakai saat membuat skema baru dan saat
+  /// migrasi v4.
+  static const List<String> _budgetCategoryIndexStatements = [
+    'CREATE INDEX idx_budget_categories_budget '
+        'ON budget_categories(budget_id) WHERE deleted_at IS NULL',
+    'CREATE INDEX idx_budget_categories_category '
+        'ON budget_categories(category) WHERE deleted_at IS NULL',
   ];
 
   /// Index yang tidak bisa dinyatakan lewat kelas tabel drift.

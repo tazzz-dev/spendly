@@ -17,7 +17,8 @@ belum aktif pada build tersebut.
 | --- | :---: | --- |
 | `wallets` | ya | Rekening adalah induk transaksi |
 | `debts` | ya | Catatan hutang piutang |
-| `budgets` | ya | Anggaran per kategori/periode |
+| `budgets` | ya | Anggaran per periode |
+| `budget_categories` | ya | Daftar kategori yang dicakup satu anggaran |
 | `custom_reports` | ya | Rekap kustom tersimpan |
 | `transactions` | ya | Seluruh pergerakan uang |
 | `debt_entries` | ya | Entri pembayaran/penerimaan hutang |
@@ -26,8 +27,9 @@ belum aktif pada build tersebut.
 | `suggestions`, `schema_migrations` | **tidak** | Saran dibangun ulang dari riwayat; migrasi milik perangkat |
 
 Urutan sinkronisasi mengikuti arah kunci asing: rekening, hutang, anggaran,
-rekap kustom, transaksi, lalu entri hutang. Dengan begitu baris transaksi tidak
-pernah tiba sebelum rekening yang dirujuknya.
+kategori anggaran, rekap kustom, transaksi, lalu entri hutang. Dengan begitu
+baris kategori tidak tiba sebelum anggarannya, dan transaksi tidak tiba sebelum
+rekening yang dirujuknya.
 
 Daftar pastinya ada di `lib/data/sync/sync_tables.dart`, dan diuji terhadap
 skema SQLite sungguhan di `test/data/sync_tables_test.dart`.
@@ -166,7 +168,7 @@ memakai pengalihan OAuth biasa (bukan popup), jadi umumnya aman.
 
 | Hal | Di web |
 | --- | --- |
-| Scan AI (OCR) | **Tidak tersedia.** ML Kit hanya untuk Android/iOS. Tab Scan AI menjelaskan hal ini |
+| Scan AI (OCR) | **Tidak tersedia.** ML Kit hanya untuk Android/iOS. Modul OCR tidak lagi menjadi tab utama |
 | Auto-capture notifikasi | Tidak berlaku (hanya Android) |
 | Data | Tersimpan di peramban itu saja (OPFS/IndexedDB). Pindah perangkat lewat sinkronisasi |
 | Tab ganda | Aman bila OPFS/IndexedDB shared worker aktif; mode `unsafeIndexedDb` tidak aman untuk banyak tab |

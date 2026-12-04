@@ -68,6 +68,7 @@ class SyncService {
     'wallets' => _db.wallets,
     'debts' => _db.debts,
     'budgets' => _db.budgets,
+    'budget_categories' => _db.budgetCategories,
     'custom_reports' => _db.customReports,
     'transactions' => _db.transactions,
     'debt_entries' => _db.debtEntries,

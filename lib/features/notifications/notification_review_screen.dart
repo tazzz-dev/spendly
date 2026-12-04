@@ -14,9 +14,10 @@ import '../wallets/wallet_visuals.dart';
 
 /// Layar konfirmasi sebelum draft notifikasi menjadi transaksi resmi.
 ///
-/// Nominal, tanggal, jam, dan arah sudah dibaca dari notifikasi. Yang wajib
-/// diisi pengguna hanya judul, kategori, dan rekening — rekening sudah terisi
-/// otomatis bila paket aplikasinya sudah dipetakan.
+/// Nominal, tanggal, dan jam mengikuti notifikasi. Arah uang diisi dari hasil
+/// parser tetapi dapat diubah pengguna, karena frasa notifikasi bank tidak
+/// selalu mudah dibaca mesin. Judul, kategori, dan rekening tetap wajib —
+/// rekening sudah terisi otomatis bila paket aplikasinya sudah dipetakan.
 class NotificationReviewScreen extends ConsumerStatefulWidget {
   const NotificationReviewScreen({super.key, required this.draft});
 
@@ -32,6 +33,7 @@ class _NotificationReviewScreenState
   late final TextEditingController _title;
   late final TextEditingController _category;
   late String? _walletId;
+  late NotificationDraftType _type;
   bool _busy = false;
 
   NotificationDraft get _draft => widget.draft;
@@ -42,6 +44,7 @@ class _NotificationReviewScreenState
     _title = TextEditingController();
     _category = TextEditingController();
     _walletId = _draft.walletId;
+    _type = _draft.type;
   }
 
   @override
@@ -57,7 +60,7 @@ class _NotificationReviewScreenState
     final wallets = ref.watch(walletBalancesProvider).value ?? const [];
     final wallet = _walletById(wallets, _walletId);
     final theme = Theme.of(context);
-    final isIncome = _draft.type == NotificationDraftType.income;
+    final isIncome = _type == NotificationDraftType.income;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Konfirmasi Transaksi')),
@@ -81,7 +84,7 @@ class _NotificationReviewScreenState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '${_draft.appName} • ${_draft.type.label}',
+                          '${_draft.appName} • ${_type.label}',
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
@@ -117,6 +120,34 @@ class _NotificationReviewScreenState
             ),
           ),
           const SizedBox(height: 16),
+          Text('Arah Transaksi', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 8),
+          SegmentedButton<NotificationDraftType>(
+            key: const Key('notification_type'),
+            showSelectedIcon: false,
+            expandedInsets: EdgeInsets.zero,
+            segments: const [
+              ButtonSegment(
+                value: NotificationDraftType.income,
+                icon: Icon(Icons.arrow_upward_rounded, size: 18),
+                label: Text('Pemasukan'),
+              ),
+              ButtonSegment(
+                value: NotificationDraftType.expense,
+                icon: Icon(Icons.arrow_downward_rounded, size: 18),
+                label: Text('Pengeluaran'),
+              ),
+            ],
+            selected: {_type},
+            onSelectionChanged: (values) =>
+                setState(() => _type = values.first),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Arah dari notifikasi bisa salah. Ubah di sini bila tidak sesuai.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 16),
           Text('Rekening', style: theme.textTheme.labelLarge),
           const SizedBox(height: 4),
           _WalletTile(
@@ -147,7 +178,7 @@ class _NotificationReviewScreenState
           ),
           SuggestionChips(
             type: SuggestionRules.titleType,
-            kind: _draft.type.txKind,
+            kind: _type.txKind,
             query: _title.text,
             onSelected: (value) => setState(() => _title.text = value),
           ),
@@ -165,7 +196,7 @@ class _NotificationReviewScreenState
           ),
           SuggestionChips(
             type: SuggestionRules.categoryType,
-            kind: _draft.type.txKind,
+            kind: _type.txKind,
             query: _category.text,
             onSelected: (value) => setState(() => _category.text = value),
           ),
@@ -249,6 +280,7 @@ class _NotificationReviewScreenState
           .read(notificationRepositoryProvider)
           .approve(
             draft: _draft,
+            type: _type,
             title: _title.text,
             category: _category.text,
             walletId: _walletId!,

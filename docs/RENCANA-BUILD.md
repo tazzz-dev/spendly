@@ -51,7 +51,8 @@ lib/
   features/
     wallets/      layar & widget rekening
     transactions/ layar transaksi, empat form jenis
-    reports/      rekap realtime, bulanan, custom, tren aset
+    reports/      rekap realtime, bulanan, custom, detail, tren aset
+    budgets/      anggaran per kategori (bisa lebih dari satu), progres
     debts/        hutang, detail, entri
     notifications/ inbox, konfirmasi, dan pengaturan auto-capture
     scan/         Scan AI: pilih gambar, pratinjau, simpan massal
@@ -180,20 +181,22 @@ Empat pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
    `docs/SINKRONISASI.md`.
 4. **Cold start dan navigasi.** Tab dibangun malas, riwayat dipaginasi dan
    dicari di SQL, mesin OCR/autentikasi tidak dimuat saat buka, dan Pengaturan
-   pindah ke ikon roda gigi di header agar tab bawah memuat **Scan AI**.
+   pindah ke ikon roda gigi di header agar tab bawah memuat fitur utama;
+   saat ini slot kelima dipakai **Anggaran**.
 
 ## 4. Daftar layar
 
 | Modul | Layar |
 | --- | --- |
 | Onboarding | Pilih tema, minta izin notifikasi, tur pengenalan |
-| Kerangka | Lima tab: Transaksi, Rekening, Rekap, Hutang, Scan AI; Pengaturan lewat ikon roda gigi di header |
+| Kerangka | Lima tab: Transaksi, Rekening, Rekap, Hutang, Anggaran; Pengaturan lewat ikon roda gigi di header |
 | Transaksi | Daftar harian (dengan pindah hari), form pemasukan, form pengeluaran, form pindah saldo, form koreksi saldo, ringkasan harian, salin transaksi |
 | Rekening | Daftar rekening, form rekening, detail rekening |
 | Hutang | Daftar hutang (dengan pencarian bersuara), form catatan, halaman detail dengan daftar entri, form entri |
 | Rekap | Realtime, Bulanan, Custom, rincian, tren aset, pengaturan rekap |
+| Anggaran | Daftar anggaran per kategori, form tambah/ubah, progres dan sisa |
 | Notifikasi | Inbox draft, konfirmasi draft, pengaturan akses & pemetaan rekening |
-| Scan AI | Pilih gambar/foto, pratinjau hasil baca, simpan massal |
+| Scan AI | Modul OCR: pilih gambar/foto, pratinjau hasil baca, simpan massal (tidak lagi tab utama) |
 | Pengaturan | Pengaturan utama, tema, bahasa, pengingat, backup & restore, hubungi, tentang, Notifikasi Otomatis, Sinkronisasi & Akun |
 
 ## 5. Lisensi pustaka

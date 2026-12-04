@@ -82,6 +82,14 @@ class ReportRange {
     return '${_short.format(from)} – ${_long.format(AppDate.parseKey(end))}';
   }
 
+  /// `1 Sep 2026 – 30 Sep 2026`, selalu menyebut kedua ujung.
+  ///
+  /// Dipakai keterangan perbandingan periode: [label] sengaja ringkas dan bisa
+  /// menyembunyikan bulan terakhir pada rentang lebih dari satu bulan.
+  String get spanLabel =>
+      '${_long.format(AppDate.parseKey(start))} – '
+      '${_long.format(AppDate.parseKey(end))}';
+
   static final DateFormat _month = DateFormat('MMM yyyy', 'id_ID');
   static final DateFormat _short = DateFormat('d MMM', 'id_ID');
   static final DateFormat _long = DateFormat('d MMM yyyy', 'id_ID');

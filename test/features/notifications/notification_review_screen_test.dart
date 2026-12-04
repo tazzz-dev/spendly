@@ -153,4 +153,37 @@ void main() {
     expect(rows.single.category, 'Makanan & Minuman');
     expect(rows.single.note, 'Dari notifikasi DANA');
   });
+
+  testWidgets('arah dapat diubah menjadi pemasukan saat konfirmasi', (
+    tester,
+  ) async {
+    await pumpReview(tester);
+
+    await tester.tap(find.text('Pemasukan'));
+    await tester.pumpAndSettle();
+    expect(find.text('DANA • Pemasukan'), findsOneWidget);
+
+    // Pemilih arah menambah tinggi halaman; gulir agar kolom judul dan
+    // kategori ikut dibangun ListView.
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('notification_title')),
+      'Transfer masuk',
+    );
+    await tester.enterText(
+      find.byKey(const Key('notification_category')),
+      'Lainnya',
+    );
+    await tester.tap(find.byKey(const Key('notification_save')));
+    await tester.pumpAndSettle();
+
+    final rows = await db.select(db.transactions).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.amount, 25000);
+
+    final draftRows = await db.select(db.notificationDrafts).get();
+    expect(draftRows.single.type, NotificationDraftType.income.storageValue);
+  });
 }
