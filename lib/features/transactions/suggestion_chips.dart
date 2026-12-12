@@ -20,7 +20,6 @@ class SuggestionChips extends ConsumerWidget {
     required this.onSelected,
     this.query = '',
     this.initialCount = SuggestionRules.initialVisibleCount,
-    this.fallback = const [],
   });
 
   /// [SuggestionRules.titleType] atau [SuggestionRules.categoryType].
@@ -38,10 +37,6 @@ class SuggestionChips extends ConsumerWidget {
   /// Berapa chip yang terlihat sebelum pengguna mulai mengetik.
   final int initialCount;
 
-  /// Saran tambahan yang dipakai bila riwayat belum punya saran untuk jenis
-  /// ini. Dipakai layar Scan AI agar kategori umum tetap bisa dipilih.
-  final List<String> fallback;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final suggestions = ref.watch(
@@ -51,7 +46,6 @@ class SuggestionChips extends ConsumerWidget {
     final names = <String>[
       for (final suggestion in suggestions.value ?? const <TxSuggestion>[])
         suggestion.name,
-      ...fallback,
     ];
     final unique = <String>[];
     for (final name in names) {

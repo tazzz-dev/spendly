@@ -1,6 +1,6 @@
 # Spesifikasi Fungsional — Aplikasi Pencatatan Keuangan
 
-Versi 1.2 · Dasar: analisis statis **Sepran 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.7 dan §5.14–§5.16
+Versi 1.2 · Dasar: analisis statis **Sepran 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.7, §5.14, dan §5.16
 
 ## 0. Cara membaca dokumen ini
 
@@ -261,9 +261,9 @@ terpisah dari saldo dan Rekap.
 
 ### 5.7 Anggaran
 
-**Status: sudah berjalan sebagai tab utama.** Slot tab kelima yang sebelumnya
-dipakai Scan AI kini dipakai **Anggaran**. Fitur ini tidak ada di Sepran, jadi
-seluruh bentuknya adalah keputusan kita (bukan paritas).
+**Status: sudah berjalan sebagai tab utama.** Anggaran menempati slot tab
+kelima. Fitur ini tidak ada di Sepran, jadi seluruh bentuknya adalah keputusan
+kita (bukan paritas).
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
@@ -276,9 +276,8 @@ seluruh bentuknya adalah keputusan kita (bukan paritas).
 | A-7 | Anggaran baru atau perubahan dibuat lewat form: kotak kategori menampilkan chip kategori terpilih, membuka lembar pilih kategori jamak, dan menerima kategori baru. Nominal harus > 0. Menyimpan kategori yang sudah dipakai anggaran lain ditolak dengan pesan jelas. | `[★]` |
 | A-8 | Menghapus anggaran bersifat hapus lunak, termasuk baris kategorinya. Transaksi yang sudah ada tidak ikut terhapus. | `[★]` |
 
-> **Catatan navigasi.** Modul Scan AI (§5.15) tidak lagi menjadi tab utama.
-> Kodenya tetap tersimpan, tetapi tidak dapat dibuka dari navigasi saat ini.
-> Tab bawah: **Transaksi, Rekening, Rekap, Hutang, Anggaran**.
+> **Catatan navigasi.** Tab bawah: **Transaksi, Rekening, Rekap, Hutang,
+> Anggaran**. Pengaturan dibuka lewat ikon gerigi di header, bukan tab.
 
 ### 5.8 Rekap dan Laporan
 
@@ -436,36 +435,6 @@ tanpa pemberitahuan. Karena itu layar konfirmasi selalu ditampilkan dan nominal
 tidak pernah langsung masuk ke saldo. BCA, Mandiri, dan BRImo belum tersedia di
 perangkat uji, sehingga contoh teksnya baru diuji lewat unit test parser.
 
-### 5.15 Scan AI — Modul OCR (di luar navigasi utama)
-
-**Status: modul tidak lagi menjadi tab utama.** Slot tab kelima sekarang
-dipakai Anggaran (§5.7). Kode dan aturannya tetap tersimpan, tetapi fitur ini
-tidak bisa dibuka dari navigasi sampai dipasang kembali.
-
-Fitur ini **tidak ada di Sepran**. Tujuannya memindahkan riwayat mutasi dari
-tangkapan layar e-wallet atau m-banking menjadi transaksi, tanpa mengetik satu
-per satu. Semua pembacaan berjalan di perangkat dan hasilnya selalu berupa
-**pratinjau yang harus dikonfirmasi**.
-
-| Kode | Aturan | Sumber |
-| --- | --- | --- |
-| SC-1 | Hanya Android dan iOS. Di web, layar Scan AI menjelaskan bahwa mesin OCR lokal tidak tersedia di peramban. | `[★]` |
-| SC-2 | Sumber gambar: galeri (boleh banyak sekaligus, termasuk satu tangkapan layar panjang) atau kamera untuk satu foto. | `[★]` |
-| SC-3 | OCR memakai Google ML Kit **di perangkat**. Gambar dan teks tidak pernah diunggah ke server mana pun. | `[★]` |
-| SC-4 | Teks hasil OCR dipecah baris demi baris. Parser mengenali tanggal (`18/10/2026`, `18 Okt 2026`, `2026-10-18`), jam `HH:mm`, nominal `Rp`/`IDR` dengan pemisah ribuan titik atau koma, serta arah uang dari kata kunci (masuk/kredit/terima melawan keluar/debit/bayar). | `[★]` |
-| SC-5 | Bila tanggal tidak ditemukan, dipakai tanggal hari ini dan baris ditandai "tanggal tidak terbaca" agar pengguna memeriksanya. | `[★]` |
-| SC-6 | Kategori ditebak dari judul dengan daftar kata kunci (`CategoryGuesser`). Tebakan selalu dapat diubah, dan field kategori menerima **teks bebas** seperti form transaksi — pengguna tidak dipaksa memilih dari daftar. Chip saran tetap tersedia dan ikut menyempit saat diketik. | `[★]` |
-| SC-7 | Pratinjau menampilkan setiap baris dengan centang, judul, nominal, tanggal, arah (Keluar/Masuk), kategori, dan dompet. Arah dapat diubah **per baris** atau sekaligus lewat pemilih **"Arah untuk semua"**. Tidak ada baris yang tersimpan otomatis. | `[★]` |
-| SC-8 | Dompet wajib dipilih, baik per baris maupun lewat "Dompet untuk semua". Menyimpan tanpa dompet ditolak dengan pesan yang terlihat. | `[★]` |
-| SC-9 | Baris yang dicentang ditulis sekaligus dalam **satu transaksi basis data** lewat `TransactionRepository.createMany`, dengan keterangan `Dari Scan AI`. Bila satu baris tidak sah, tidak ada yang tersimpan. | `[★]` |
-| SC-10 | Gambar tidak disalin ke penyimpanan aplikasi; hanya teks hasil OCR yang dipakai selama layar terbuka. | `[★]` |
-| SC-11 | Bila teks terbaca tetapi tidak ada transaksi yang dikenali, pengguna diberi pilihan melihat teks aslinya untuk mendiagnosis gambar. | `[★]` |
-| SC-12 | Mesin OCR dimuat **malas**, saat layar Scan AI dipakai pertama kali. Cold start tidak menunggu model. | `[★]` |
-| SC-13 | Sumber mutasi (mis. DANA, OVO, GoPay, ShopeePay, BCA, Mandiri, BRImo, Blu) dideteksi dari teks OCR. Karena tangkapan layar Activity DANA tidak selalu memuat kata "DANA", frasa khas `Search send money` juga dipakai sebagai penandanya. Bila pengguna punya rekening dengan nama yang cocok, rekening itu dipilih otomatis untuk semua baris; pengguna tetap bisa menggantinya. Deteksi sumber **tidak** membuat baris dianggap baru. | `[★]` |
-| SC-14 | Saat pratinjau dibuka, aplikasi membaca transaksi yang sudah tercatat pada rentang tanggal hasil scan. Baris dengan tanggal, arah, dan nominal yang sama dianggap **kemungkinan duplikat**, lalu dilepas centangnya. Pencocokan dibatasi ke dompet yang dipilih atau terdeteksi bila diketahui, supaya nominal sama di dompet lain tidak salah dianggap duplikat; pindah saldo ikut dihitung, koreksi saldo tidak. Judul tidak dipakai sebagai syarat karena judul hasil OCR sering berbeda dari judul yang diketik pengguna. Setiap transaksi lama hanya dipasangkan dengan satu baris scan. Pengguna tetap boleh mencentang ulang bila yakin. | `[★]` |
-| SC-15 | Tepat sebelum menyimpan, riwayat dibaca ulang dari basis data. Bila baris yang dipilih masih cocok dengan transaksi lama, muncul konfirmasi "Mungkin sudah tercatat"; membatalkan konfirmasi melepas centang baris tersebut. | `[★]` |
-| SC-16 | Tombol **Lihat foto sumber** membuka foto yang dipakai untuk scan. Beberapa gambar bisa digeser dan masing-masing bisa diperbesar. Gambar tetap tidak disalin ke penyimpanan aplikasi. | `[★]` |
-
 ### 5.16 Sinkronisasi Opsional (Supabase + Google)
 
 Fitur ini **tidak ada di Sepran**. Sifatnya tambahan: aplikasi tetap 100% lokal
@@ -551,11 +520,11 @@ pulihkan), lalu bandingkan saldo hasil rumus ulang dengan saldo berjalan.
 
 | Aspek | Target |
 | --- | --- |
-| Waktu buka | < 1 detik sampai halaman transaksi tampil. Tab lain dibangun **malas** saat pertama dibuka, dan mesin OCR, autentikasi, serta Supabase tidak dimuat saat cold start. |
+| Waktu buka | < 1 detik sampai halaman transaksi tampil. Tab lain dibangun **malas** saat pertama dibuka, dan autentikasi serta Supabase tidak dimuat saat cold start. |
 | Daftar transaksi | Lancar pada 10.000+ baris, dengan paginasi. Pencarian riwayat berjalan di SQL, bukan dengan memuat seluruh riwayat ke memori. |
 | Jaringan | Tidak ada permintaan jaringan wajib. Satu-satunya jalur jaringan adalah sinkronisasi opsional (§5.16), dan hanya berjalan setelah pengguna menekan tombol. |
-| Izin perangkat | Notifikasi, akses notifikasi (Notification Listener) untuk auto-capture, kamera/galeri untuk Scan AI, dan mikrofon (untuk input suara). Tidak ada izin penyimpanan untuk versi pertama. |
-| Platform | Android, iOS, dan web. Di web, OCR tidak tersedia dan basis data SQLite berjalan lewat WebAssembly di peramban tersebut. |
+| Izin perangkat | Notifikasi, akses notifikasi (Notification Listener) untuk auto-capture, dan mikrofon (untuk input suara). Tidak ada izin penyimpanan untuk versi pertama. |
+| Platform | Android, iOS, dan web. Basis data SQLite berjalan lewat WebAssembly di peramban. |
 | Aksesibilitas | Pembesaran font sistem sampai 200% tanpa tata letak rusak. |
 | Migrasi data | Setiap perubahan skema punya skrip migrasi; tidak ada kehilangan data. |
 
@@ -590,7 +559,6 @@ Diisi setelah paritas MVP tercapai. Kandidat yang relevan dengan temuan:
 - Impor satu arah dari Sepran lewat berkas Excel — **sudah ada** (X-7).
 - Impor satu arah dari HP Sepran lewat berkas JSON, lengkap dengan saldo tiap rekening — **sudah ada** (X-12).
 - **Auto-capture transaksi dari notifikasi Android** untuk BCA, Livin Mandiri, BRImo, GoPay, OVO, DANA, ShopeePay, dan blu — **sudah ada** (§5.14).
-- **Scan AI: modul OCR tangkapan layar** untuk membaca transaksi massal setelah dikonfirmasi — **tersedia sebagai modul**, tetapi tidak lagi menjadi tab utama (§5.15).
 - **Sinkronisasi opsional ke cloud dengan login Google** dan versi web yang memakai akun yang sama — **sudah ada** (§5.16).
 - Ringkasan bulanan otomatis yang dikirim sebagai notifikasi di akhir bulan.
 - Koreksi otomatis usulan kategori saat mengetik judul, dilatih dari riwayat pengguna sendiri.

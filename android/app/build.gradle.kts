@@ -87,9 +87,9 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            // ML Kit membaca sebagian kelasnya secara refleksi. R8 memangkas
-            // kelas itu dan membuat OCR gagal dengan NullPointerException saat
-            // gambar diproses, jadi minifikasi dimatikan untuk release.
+            // Minifikasi dimatikan. Penyebab lamanya (R8 memangkas kelas yang
+            // dibaca ML Kit secara refleksi) hilang bersama modul OCR; menyalakan
+            // lagi butuh uji build rilis tersendiri.
             isMinifyEnabled = false
             isShrinkResources = false
         }

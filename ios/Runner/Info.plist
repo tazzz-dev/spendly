@@ -19,10 +19,7 @@
 			</array>
 		</dict>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>Spendly memakai kamera untuk memotret layar mutasi yang akan dibaca.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Spendly membaca screenshot mutasi dari galeri untuk dijadikan transaksi.</string>
+
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

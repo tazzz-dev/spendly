@@ -17,8 +17,8 @@ import 'settings_localizations.dart';
 /// Halaman Pengaturan. SPEC §5.12 dan ST-1: delapan butir Sepran, ditambah satu
 /// butir **Impor dari Sepran** (SPEC X-6) yang tidak ada di Sepran.
 ///
-/// Sejak tab Pengaturan diganti tab Scan AI, halaman ini dibuka lewat ikon
-/// gerigi di kiri atas tiap tab. Karena itu ia membawa `Scaffold` sendiri.
+/// Halaman ini dibuka lewat ikon gerigi di kiri atas tiap tab, karena itu ia
+/// membawa `Scaffold` sendiri.
 ///
 /// Butir yang modul di belakangnya belum dibangun (pembelian, backup) tetap
 /// tampil di daftar supaya urutan layar sesuai Sepran; menekannya hanya
