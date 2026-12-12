@@ -4,9 +4,8 @@ import 'settings_screen.dart';
 
 /// Ikon gerigi di pojok kiri atas setiap tab utama.
 ///
-/// Sejak tab Pengaturan diganti tab **Scan AI**, pengaturan tidak punya tab
-/// sendiri. Ikon ini adalah satu-satunya jalan masuk, dan sengaja diletakkan di
-/// kiri atas supaya sama di semua tab.
+/// Pengaturan tidak punya tab sendiri. Ikon ini adalah satu-satunya jalan
+/// masuk, dan sengaja diletakkan di kiri atas supaya sama di semua tab.
 class SettingsButton extends StatelessWidget {
   const SettingsButton({super.key});
 

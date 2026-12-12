@@ -168,7 +168,6 @@ memakai pengalihan OAuth biasa (bukan popup), jadi umumnya aman.
 
 | Hal | Di web |
 | --- | --- |
-| Scan AI (OCR) | **Tidak tersedia.** ML Kit hanya untuk Android/iOS. Modul OCR tidak lagi menjadi tab utama |
 | Auto-capture notifikasi | Tidak berlaku (hanya Android) |
 | Data | Tersimpan di peramban itu saja (OPFS/IndexedDB). Pindah perangkat lewat sinkronisasi |
 | Tab ganda | Aman bila OPFS/IndexedDB shared worker aktif; mode `unsafeIndexedDb` tidak aman untuk banyak tab |
@@ -195,8 +194,8 @@ Bagian ini jujur tentang batas verifikasi sejauh ini:
   belum diuji pada ponsel dengan notifikasi bank sungguhan.
 
 Yang **sudah** diuji otomatis: paritas kolom tabel sinkronisasi dengan skema
-SQLite, aturan *last write wins* dijalankan langsung pada SQLite di memori,
-penjagaan konfigurasi, parser teks mutasi Scan AI, dan layar pratinjau Scan AI.
+SQLite, aturan *last write wins* dijalankan langsung pada SQLite di memori, dan
+penjagaan konfigurasi.
 
 ---
 

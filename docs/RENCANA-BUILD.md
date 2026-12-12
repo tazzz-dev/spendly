@@ -22,8 +22,6 @@ urutan pekerjaan.
 | Notifikasi | `flutter_local_notifications` | Pengingat harian (SPEC ST-6) |
 | Pengenal | `uuid` v4 | Sesuai DATA-MODEL |
 | Tanggal | `intl` | Format `dd MMM yyyy` dan pemisah angka gaya Indonesia |
-| OCR (Scan AI) | `google_mlkit_text_recognition` | Membaca teks tangkapan layar **di perangkat**, tanpa mengirim gambar ke server (SPEC SC-3) |
-| Pemilih gambar | `image_picker` | Galeri (banyak sekaligus) dan kamera, dengan izin bawaan platform |
 | Sinkronisasi opsional | `supabase_flutter` (Auth Google + PostgREST) | Postgres + Row Level Security tanpa server sendiri; klien tetap memakai SQLite lokal sebagai sumber utama (SPEC §5.16) |
 | Web | `drift_flutter` + SQLite WebAssembly | Basis data yang sama di peramban (OPFS/IndexedDB); dua berkas `sqlite3.wasm` dan `drift_worker.js` disalin ke `web/` |
 
@@ -55,7 +53,6 @@ lib/
     budgets/      anggaran per kategori (bisa lebih dari satu), progres
     debts/        hutang, detail, entri
     notifications/ inbox, konfirmasi, dan pengaturan auto-capture
-    scan/         Scan AI: pilih gambar, pratinjau, simpan massal
     settings/     pengaturan, tema, bahasa, backup, ekspor, sinkronisasi
     onboarding/   pilih tema, izin notifikasi, tur
   l10n/           app_id.arb, app_en.arb, app_th.arb
@@ -161,9 +158,9 @@ karenanya.
 Langkah 1 sampai 5 **tidak terhambat** oleh verifikasi yang belum selesai.
 Jadi pembangunan bisa jalan sambil kamu mengumpulkan screenshot A sampai G.
 
-### Tambahan setelah inti: auto-capture, Scan AI, sinkronisasi, cold start
+### Tambahan setelah inti: auto-capture, sinkronisasi, cold start
 
-Empat pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
+Tiga pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
 **tambahan**: aplikasi tetap bisa dipakai penuh tanpa satu pun di antaranya.
 
 1. **Auto-capture notifikasi Android** (SPEC §5.14). Layanan pendengar menulis
@@ -171,16 +168,12 @@ Empat pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
    dan halaman Pengaturan memberi panduan baterai/auto-start per merek. Inbox
    draft bisa ditarik untuk menyegarkan dan menyedot antrean mentah dari sisi
    Android.
-2. **Scan AI** (SPEC §5.15). `image_picker` memilih gambar, ML Kit membaca teks
-   di perangkat, `MutationTextParser` dan `CategoryGuesser` di `domain/`
-   mengubahnya menjadi baris yang bisa disunting, lalu `createMany` menyimpan
-   baris yang dicentang dalam satu transaksi basis data.
-3. **Sinkronisasi opsional** (SPEC §5.16). Supabase hanya dinyalakan saat
+2. **Sinkronisasi opsional** (SPEC §5.16). Supabase hanya dinyalakan saat
    halaman Sinkronisasi dibuka. Skema cloud ada di `supabase/schema.sql`, mesin
    penggabungan di `lib/data/sync/`. Rincian pemasangan di
    `docs/SINKRONISASI.md`.
-4. **Cold start dan navigasi.** Tab dibangun malas, riwayat dipaginasi dan
-   dicari di SQL, mesin OCR/autentikasi tidak dimuat saat buka, dan Pengaturan
+3. **Cold start dan navigasi.** Tab dibangun malas, riwayat dipaginasi dan
+   dicari di SQL, mesin autentikasi tidak dimuat saat buka, dan Pengaturan
    pindah ke ikon roda gigi di header agar tab bawah memuat fitur utama;
    saat ini slot kelima dipakai **Anggaran**.
 
@@ -196,7 +189,6 @@ Empat pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
 | Rekap | Realtime, Bulanan, Custom, rincian, tren aset, pengaturan rekap |
 | Anggaran | Daftar anggaran per kategori, form tambah/ubah, progres dan sisa |
 | Notifikasi | Inbox draft, konfirmasi draft, pengaturan akses & pemetaan rekening |
-| Scan AI | Modul OCR: pilih gambar/foto, pratinjau hasil baca, simpan massal (tidak lagi tab utama) |
 | Pengaturan | Pengaturan utama, tema, bahasa, pengingat, backup & restore, hubungi, tentang, Notifikasi Otomatis, Sinkronisasi & Akun |
 
 ## 5. Lisensi pustaka
@@ -216,12 +208,11 @@ dipakai dan alasannya:
 | --- | --- |
 | Unit — `domain/` | Invarian SPEC §6. Termasuk property-based test untuk saldo: bangkitkan urutan operasi acak, bandingkan saldo hasil rumus ulang dengan saldo berjalan (SPEC INV-1, INV-4, INV-5) |
 | Unit — `core/` | Format dan parse uang, termasuk kasus desimal nyala/mati |
-| Unit — `core/` & `domain/` (Scan AI) | Parser teks mutasi: tanggal, jam, nominal, arah uang, dan tebakan kategori |
 | Unit — `data/sync` | Paritas kolom `sync_tables.dart` dengan skema SQLite, aturan *last write wins* dijalankan langsung pada SQLite di memori, dan penjagaan konfigurasi |
-| Widget | Form transaksi: validasi empat field wajib, perpindahan fokus, kalkulator. Pratinjau Scan AI: hanya baris dicentang yang tersimpan, dompet wajib dipilih |
+| Widget | Form transaksi: validasi empat field wajib, perpindahan fokus, kalkulator |
 | Integrasi — `data/` | Migrasi dari skema kosong ke versi terbaru, dan pemulihan berkas backup dari versi berbeda |
 
-Jumlah test saat dokumen ini diperbarui: **447 lulus**, `flutter analyze`
+Jumlah test saat dokumen ini diperbarui: **530 lulus**, `flutter analyze`
 bersih.
 
 Prinsip: test yang mahal (integrasi) dibuat sedikit. Sebagian besar nilai ada di
