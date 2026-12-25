@@ -211,7 +211,7 @@ void main() {
     await expectLater(
       budgets.save(
         title: 'Anggaran Uji',
-        categories: const ['  makan  ', 'Transportasi'],
+        categories: const ['  MaKaN  ', 'Transportasi'],
         period: BudgetPeriod.monthly,
         amount: 350000,
       ),

@@ -342,7 +342,13 @@ class BudgetRepository {
     List<String> names, {
     String? excludingId,
   }) async {
-    final placeholders = List.filled(names.length, '?').join(', ');
+    // Kedua sisi diturunkan di SQLite. Tanpa ini nama kategori berhuruf
+    // besar dari UI (mis. "Belanja") lolos dari pemeriksaan karena hanya
+    // kolom yang di-LOWER.
+    final placeholders = List.filled(
+      names.length,
+      'LOWER(TRIM(?))',
+    ).join(', ');
     final variables = <Variable<Object>>[
       if (excludingId != null) Variable<String>(excludingId),
       for (final name in names) Variable<String>(name),
