@@ -81,7 +81,7 @@ class Movement {
 
   /// Pengeluaran: nominal bertanda **negatif**.
   ///
-  /// Sepran menyimpan nominalnya tetap positif dan menaruh tandanya di kolom
+  /// Aplikasi lama menyimpan nominalnya tetap positif dan menaruh tandanya di kolom
   /// `jenisTransaksi`. Kita menaruh tanda itu di `amount`, sehingga rumus saldo
   /// tidak perlu tahu jenisnya. Lihat SPEC T-4 dan DATA-MODEL D2.
   static TxDraft expense({

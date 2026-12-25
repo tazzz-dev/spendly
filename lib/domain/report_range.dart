@@ -58,6 +58,19 @@ class ReportRange {
   factory ReportRange.custom({required String start, required String end}) =>
       ReportRange(start: start, end: end);
 
+  /// `8–10 Des 2026` atau `29 Des 2026 – 4 Jan 2027`.
+  ///
+  /// Dipakai tab Custom; [label] tidak bisa dipakai karena memperlakukan
+  /// tanggal 1 sebagai awal bulan.
+  String get compactLabel {
+    final from = AppDate.parseKey(start);
+    final to = AppDate.parseKey(end);
+    if (from.year == to.year && from.month == to.month) {
+      return '${from.day}–${to.day} ${_month.format(to)}';
+    }
+    return '${_short.format(from)} – ${_long.format(to)}';
+  }
+
   /// Apakah [dateKey] jatuh di dalam rentang ini.
   bool contains(String dateKey) =>
       dateKey.compareTo(start) >= 0 && dateKey.compareTo(end) <= 0;
@@ -139,4 +152,5 @@ class ReportCycles {
 
     return ranges;
   }
+
 }

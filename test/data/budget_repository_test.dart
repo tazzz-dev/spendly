@@ -27,7 +27,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> addExpense({
+  Future<String> addExpense({
     required int amount,
     required String date,
     required String category,
@@ -42,16 +42,19 @@ void main() {
 
   test('menghitung pemakaian per kategori pada periode berjalan', () async {
     await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Makan'],
       period: BudgetPeriod.weekly,
       amount: 300000,
     );
     await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,
     );
     await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Belanja'],
       period: BudgetPeriod.monthly,
       amount: 1000000,
@@ -92,8 +95,63 @@ void main() {
     expect(byCategory['Belanja']!.remaining, 900000);
   });
 
+  test('riwayat anggaran memuat pengeluaran lintas periode', () async {
+    final id = await budgets.save(
+      title: 'Anggaran Uji',
+      categories: const ['Makan', 'Transportasi'],
+      period: BudgetPeriod.weekly,
+      amount: 500000,
+    );
+
+    await addExpense(amount: 20000, date: '2026-12-01', category: 'makan ');
+    await addExpense(
+      amount: 30000,
+      date: '2026-12-04',
+      category: 'Transportasi',
+    );
+    // Kategori di luar anggaran tidak ikut.
+    await addExpense(amount: 40000, date: '2026-12-04', category: 'Belanja');
+    // Minggu lalu tetap masuk riwayat walau di luar periode berjalan.
+    await addExpense(amount: 50000, date: '2026-11-29', category: 'Makan');
+    // Pemasukan dengan kategori yang sama bukan pengeluaran.
+    await transactions.createSimple(
+      kind: TxKind.income,
+      amount: 999999,
+      walletId: cashId,
+      title: 'Gaji',
+      category: 'Makan',
+      date: '2026-12-02',
+    );
+    // Transaksi terhapus tidak ikut.
+    final deleted = await addExpense(
+      amount: 70000,
+      date: '2026-12-03',
+      category: 'Makan',
+    );
+    await transactions.softDelete(deleted);
+
+    final lines = await budgets.watchExpenseHistory(id).first;
+
+    expect(lines, hasLength(3));
+    expect(lines.map((line) => line.category), [
+      'Transportasi',
+      'makan ',
+      'Makan',
+    ]);
+    expect(lines.map((line) => line.date), [
+      '2026-12-04',
+      '2026-12-01',
+      '2026-11-29',
+    ]);
+    expect(lines.fold<int>(0, (sum, line) => sum + line.amount), 100000);
+
+    final progress = await budgets.watchProgress(today: '2026-12-04').first;
+    expect(progress.single.spent, 50000);
+  });
+
   test('satu anggaran menjumlahkan beberapa kategori', () async {
     final id = await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Makan', 'Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,
@@ -117,6 +175,7 @@ void main() {
 
   test('pindah saldo tidak memotong anggaran', () async {
     await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,
@@ -143,6 +202,7 @@ void main() {
 
   test('kategori yang sudah dipakai anggaran lain ditolak', () async {
     final first = await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Makan'],
       period: BudgetPeriod.weekly,
       amount: 300000,
@@ -150,6 +210,7 @@ void main() {
 
     await expectLater(
       budgets.save(
+        title: 'Anggaran Uji',
         categories: const ['  makan  ', 'Transportasi'],
         period: BudgetPeriod.monthly,
         amount: 350000,
@@ -168,6 +229,7 @@ void main() {
 
   test('mengubah anggaran mengganti kategori lama', () async {
     final id = await budgets.save(
+      title: 'Anggaran Awal',
       categories: const ['Makan', 'Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,
@@ -175,12 +237,15 @@ void main() {
 
     await budgets.save(
       id: id,
+      title: 'Anggaran Baru',
       categories: const ['Belanja', 'Kopi'],
       period: BudgetPeriod.monthly,
       amount: 600000,
     );
 
     final rows = await budgets.watchProgress(today: '2026-12-04').first;
+    expect(rows.single.budget.title, 'Anggaran Baru');
+    expect(rows.single.budget.displayTitle, 'Anggaran Baru');
     expect(rows.single.budget.categories, ['Belanja', 'Kopi']);
     expect(rows.single.budget.period, BudgetPeriod.monthly);
     expect(rows.single.budget.amount, 600000);
@@ -195,6 +260,7 @@ void main() {
 
   test('hapus lunak menghilangkan anggaran dan kategorinya', () async {
     final id = await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Makan'],
       period: BudgetPeriod.weekly,
       amount: 300000,
@@ -211,6 +277,19 @@ void main() {
     expect(categories.single.deletedAt, isNotNull);
   });
 
+  test('judul kosong ditolak', () async {
+    await expectLater(
+      budgets.save(
+        title: '   ',
+        categories: const ['Makan'],
+        period: BudgetPeriod.weekly,
+        amount: 300000,
+      ),
+      throwsArgumentError,
+    );
+    expect(await db.select(db.budgets).get(), isEmpty);
+  });
+
   test('pilihan kategori menggabungkan saran dan transaksi', () async {
     await addExpense(amount: 10000, date: '2026-12-04', category: 'Kopi');
     await transactions.createSimple(
@@ -222,6 +301,7 @@ void main() {
       date: '2026-12-04',
     );
     await budgets.save(
+      title: 'Anggaran Uji',
       categories: const ['Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,

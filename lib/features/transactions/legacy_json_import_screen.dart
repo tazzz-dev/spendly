@@ -11,31 +11,31 @@ import '../../domain/wallet_balance.dart';
 import '../../domain/wallet_rules.dart';
 import '../../domain/wallet_type.dart';
 import '../wallets/wallet_visuals.dart';
-import 'sepran_json_import.dart';
-import 'sepran_json_importer.dart';
+import 'legacy_json_import.dart';
+import 'legacy_json_importer.dart';
 
-/// Layar **Impor JSON Sepran**: membaca berkas JSON hasil ekspor dari HP,
+/// Layar **Impor JSON aplikasi lama**: membaca berkas JSON hasil ekspor dari HP,
 /// lengkap dengan saldo akhir tiap rekening.
 ///
 /// Berbeda dari impor Excel, berkas ini membawa `wallet_balances`. Saldo itu
 /// dipakai untuk menghitung saldo awal, sehingga saldo akhir di aplikasi ini
 /// langsung sama dengan angka di HP tanpa perlu koreksi manual.
-class SepranJsonImportScreen extends ConsumerStatefulWidget {
-  const SepranJsonImportScreen({super.key});
+class LegacyJsonImportScreen extends ConsumerStatefulWidget {
+  const LegacyJsonImportScreen({super.key});
 
   @override
-  ConsumerState<SepranJsonImportScreen> createState() =>
-      _SepranJsonImportScreenState();
+  ConsumerState<LegacyJsonImportScreen> createState() =>
+      _LegacyJsonImportScreenState();
 }
 
-class _SepranJsonImportScreenState
-    extends ConsumerState<SepranJsonImportScreen> {
-  static const SepranJsonParser _parser = SepranJsonParser();
+class _LegacyJsonImportScreenState
+    extends ConsumerState<LegacyJsonImportScreen> {
+  static const LegacyJsonParser _parser = LegacyJsonParser();
 
   /// Nilai dropdown untuk "buat rekening baru".
   static const String _createNew = '__new__';
 
-  SepranJsonPreview? _preview;
+  LegacyJsonPreview? _preview;
   String? _fileName;
   String? _error;
   bool _busy = false;
@@ -53,14 +53,14 @@ class _SepranJsonImportScreenState
     final money = ref.watch(moneyFormatProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Impor JSON Sepran')),
+      appBar: AppBar(title: const Text('Impor JSON aplikasi lama')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Text(
-            'Berkas JSON dari HP Sepran memuat transaksi sekaligus saldo akhir '
-            'tiap rekening. Saldo awal dihitung dari selisihnya, jadi saldo di '
-            'sini langsung cocok dengan HP.',
+            'Berkas JSON dari HP aplikasi lama memuat transaksi sekaligus '
+            'saldo akhir tiap rekening. Saldo awal dihitung dari selisihnya, '
+            'jadi saldo di sini langsung cocok dengan HP.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
@@ -197,19 +197,19 @@ class _SepranJsonImportScreenState
   }
 
   Future<void> _import(
-    SepranJsonPreview preview,
+    LegacyJsonPreview preview,
     List<WalletBalance> wallets,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final importer = SepranJsonImporter(
+    final importer = LegacyJsonImporter(
       db: ref.read(appDatabaseProvider),
       wallets: ref.read(walletRepositoryProvider),
       transactions: ref.read(transactionRepositoryProvider),
     );
 
     final existing = <String, String>{};
-    final created = <SepranNewWallet>[];
+    final created = <LegacyNewWallet>[];
 
     for (var index = 0; index < preview.wallets.length; index++) {
       final summary = preview.wallets[index];
@@ -222,7 +222,7 @@ class _SepranJsonImportScreenState
 
       final type = _guessType(summary.name);
       created.add(
-        SepranNewWallet(
+        LegacyNewWallet(
           name: summary.name,
           openingBalance: summary.openingBalance ?? 0,
           type: type,
@@ -293,7 +293,7 @@ class _SepranJsonImportScreenState
 class _Summary extends StatelessWidget {
   const _Summary({required this.preview, required this.money});
 
-  final SepranJsonPreview preview;
+  final LegacyJsonPreview preview;
   final MoneyFormat money;
 
   @override
@@ -386,7 +386,7 @@ class _WalletCard extends StatelessWidget {
     required this.onChanged,
   });
 
-  final SepranJsonWalletSummary summary;
+  final LegacyJsonWalletSummary summary;
   final List<WalletBalance> wallets;
   final MoneyFormat money;
   final String choice;

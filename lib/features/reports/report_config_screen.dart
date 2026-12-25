@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/providers.dart';
 import '../../domain/report_rules.dart';
 
-/// Halaman "Konfigurasi Rekap". SPEC L-7 dan L-14.
+/// Halaman "Konfigurasi Rekap". SPEC L-7, L-14, dan L-20.
 ///
-/// Tepat dua setelan, tidak lebih: **Tanggal Mulai** (pilihan hari dalam bulan,
-/// bawaan 1) dan **Saldo Akumulasi** (sakelar, bawaan mati), lalu tombol Simpan.
+/// Tiga setelan: **Tanggal Mulai** (hari dalam bulan, bawaan 1), **Saldo
+/// Akumulasi** (sakelar, bawaan mati), dan **Jumlah per Halaman** (10/25/50,
+/// bawaan 25), lalu tombol Simpan. Jendela tab Custom tidak diubah di sini;
+/// setelannya ada di tab Custom sendiri.
 class ReportConfigScreen extends ConsumerStatefulWidget {
   const ReportConfigScreen({super.key});
 
@@ -21,6 +23,7 @@ class _ReportConfigScreenState extends ConsumerState<ReportConfigScreen> {
   /// oleh aliran setelan.
   int? _startDay;
   bool? _accumulate;
+  int? _pageSize;
   bool _busy = false;
 
   @override
@@ -36,6 +39,7 @@ class _ReportConfigScreenState extends ConsumerState<ReportConfigScreen> {
 
     final startDay = _startDay ?? stored.startDay;
     final accumulate = _accumulate ?? stored.accumulateBalance;
+    final pageSize = _pageSize ?? stored.pageSize;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -77,6 +81,26 @@ class _ReportConfigScreenState extends ConsumerState<ReportConfigScreen> {
             value: accumulate,
             onChanged: (value) => setState(() => _accumulate = value),
           ),
+          const SizedBox(height: 8),
+          Text('Jumlah per Halaman', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(
+            'Banyak kartu yang ditampilkan sekaligus di tab Custom dan riwayat '
+            'transaksi anggaran. Sisanya dibuka lewat halaman berikutnya.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<int>(
+            key: const Key('report_page_size'),
+            showSelectedIcon: false,
+            segments: [
+              for (final size in ReportRules.pageSizes)
+                ButtonSegment(value: size, label: Text('$size')),
+            ],
+            selected: {pageSize},
+            onSelectionChanged: (values) =>
+                setState(() => _pageSize = values.first),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -89,9 +113,10 @@ class _ReportConfigScreenState extends ConsumerState<ReportConfigScreen> {
                 onPressed: _busy
                     ? null
                     : () => _save(
-                        ReportConfig(
+                        stored.copyWith(
                           startDay: startDay,
                           accumulateBalance: accumulate,
+                          pageSize: pageSize,
                         ),
                       ),
                 child: const Text('Simpan'),

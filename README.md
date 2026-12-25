@@ -49,6 +49,9 @@ Sinkronisasi, Notifikasi Otomatis, pengingat, dan hapus data.
   bulan). Anggaran berulang otomatis, tidak perlu dibuat ulang.
 - Sisa dihitung langsung dari gabungan transaksi pengeluaran kategori-kategori
   itu pada periode berjalan: `Rp50.000 dari Rp500.000`, sisa `Rp450.000`.
+- Ketuk kartu anggaran untuk membuka **detail**: daftar pembelian yang masuk
+  hitungan, dikelompokkan per tanggal lengkap dengan judul, kategori, jam, dan
+  nominalnya.
 - Satu kategori hanya boleh masuk satu anggaran aktif agar pengeluaran tidak
   dihitung dua kali.
 - Bilah progres berubah warna saat pemakaian mencapai 80% dan saat melewati
@@ -104,7 +107,7 @@ Sinkronisasi, Notifikasi Otomatis, pengingat, dan hapus data.
 
 - Ekspor laporan keuangan ke **Excel (.xlsx)** dan **PDF** untuk rentang
   tanggal pilihan.
-- Impor riwayat transaksi dari Sepran dalam format Excel maupun JSON.
+- Impor riwayat transaksi dari aplikasi lama dalam format Excel maupun JSON.
 
 ---
 

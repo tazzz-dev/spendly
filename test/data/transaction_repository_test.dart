@@ -457,6 +457,36 @@ void main() {
       expect(titles, hasLength(SuggestionRules.visibleCount));
       expect(titles.first.name, 'Sering');
     });
+
+    test('query menemukan saran yang jatuh di luar sejumlah tetap itu', () async {
+      // Ditulis paling awal, jadi kalah `lastUsedAt` dari semua judul lain dan
+      // tidak masuk 8 teratas tanpa query.
+      await addIncome(title: 'Gojek');
+      for (var index = 0; index < SuggestionRules.visibleCount + 2; index++) {
+        await addIncome(title: 'Judul$index');
+      }
+
+      final all = await suggestionsOf(
+        type: SuggestionRules.titleType,
+        kind: TxKind.income,
+      );
+      expect(all, hasLength(SuggestionRules.visibleCount));
+      expect(all.map((row) => row.name), isNot(contains('Gojek')));
+
+      Future<List<String>> search(String query) => repository
+          .watchSuggestions(
+            type: SuggestionRules.titleType,
+            kind: TxKind.income,
+            query: query,
+          )
+          .first
+          .then((rows) => rows.map((row) => row.name).toList());
+
+      expect(await search('goj'), ['Gojek']);
+      expect(await search('GOJ'), ['Gojek']);
+      expect(await search(' goj '), ['Gojek']);
+      expect(await search('tidak-ada'), isEmpty);
+    });
   });
 
   group('menghapus transaksi (T-8, C-6)', () {

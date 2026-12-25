@@ -44,6 +44,7 @@ class BudgetRepository {
         .customSelect(
           '''
       SELECT b.id AS id,
+             b.title AS title,
              b.period AS period,
              b.amount AS amount,
              b.warn_percent AS warn_percent,
@@ -100,6 +101,7 @@ class BudgetRepository {
                 return BudgetProgress(
                   budget: CategoryBudget(
                     id: row.read<String>('id'),
+                    title: row.read<String>('title'),
                     categories: categories,
                     period: period,
                     amount: row.read<int>('amount'),
@@ -109,6 +111,53 @@ class BudgetRepository {
                   range: period.rangeFor(day),
                 );
               })
+              .toList(growable: false),
+        );
+  }
+
+  /// Seluruh pengeluaran yang masuk hitungan [budgetId], lintas periode.
+  ///
+  /// Aturan baris sama dengan [watchProgress]: hanya `expense`, bukan baris
+  /// cermin hutang, kategori dicocokkan tanpa membedakan huruf besar/kecil dan
+  /// spasi tepi. Pengelompokan periode dilakukan pemanggil.
+  Stream<List<BudgetLine>> watchExpenseHistory(String budgetId) {
+    return _db
+        .customSelect(
+          '''
+      SELECT DISTINCT t.id AS id,
+             t.title AS title,
+             t.category AS category,
+             -t.amount AS amount,
+             t.date AS date,
+             t.time AS time
+      FROM budget_categories bc
+      JOIN transactions t
+        ON LOWER(TRIM(t.category)) = LOWER(TRIM(bc.category))
+      WHERE bc.budget_id = ?
+        AND bc.deleted_at IS NULL
+        AND t.deleted_at IS NULL
+        AND t.kind = 'expense'
+        AND t.debt_entry_id IS NULL
+      ORDER BY t.date DESC,
+               COALESCE(NULLIF(t.time, ''), '') DESC,
+               t.created_at DESC
+      ''',
+          variables: [Variable<String>(budgetId)],
+          readsFrom: {_db.budgetCategories, _db.transactions},
+        )
+        .watch()
+        .map(
+          (rows) => rows
+              .map(
+                (row) => BudgetLine(
+                  id: row.read<String>('id'),
+                  amount: row.read<int>('amount'),
+                  date: row.read<String>('date'),
+                  title: row.read<String?>('title'),
+                  category: row.read<String?>('category'),
+                  time: row.read<String?>('time'),
+                ),
+              )
               .toList(growable: false),
         );
   }
@@ -152,16 +201,21 @@ class BudgetRepository {
 
   /// Menyimpan anggaran baru atau mengubah yang sudah ada.
   ///
-  /// [categories] wajib berisi minimal satu nama. Bila salah satu kategori
-  /// sudah dipakai anggaran aktif lain (selain [id]), [BudgetCategoryConflict]
-  /// dilempar agar pemakaian tidak dihitung dua kali.
+  /// [title] wajib berisi teks; [categories] wajib berisi minimal satu nama.
+  /// Bila salah satu kategori sudah dipakai anggaran aktif lain (selain [id]),
+  /// [BudgetCategoryConflict] dilempar agar pemakaian tidak dihitung dua kali.
   Future<String> save({
     String? id,
+    required String title,
     required List<String> categories,
     required BudgetPeriod period,
     required int amount,
     int warnPercent = 80,
   }) async {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty) {
+      throw ArgumentError.value(title, 'title', 'Judul wajib diisi.');
+    }
     final names = _normalizeCategories(categories);
     if (names.isEmpty) {
       throw ArgumentError.value(
@@ -196,6 +250,7 @@ class BudgetRepository {
           _db.budgets,
         )..where((row) => row.id.equals(budgetId))).write(
           BudgetsCompanion(
+            title: Value(cleanTitle),
             category: Value(summary),
             period: Value(period.storageValue),
             amount: Value(amount),
@@ -209,6 +264,7 @@ class BudgetRepository {
             .insert(
               BudgetsCompanion.insert(
                 id: budgetId,
+                title: cleanTitle,
                 category: summary,
                 period: period.storageValue,
                 amount: amount,

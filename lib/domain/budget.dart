@@ -95,6 +95,7 @@ class BudgetRange {
 class CategoryBudget {
   const CategoryBudget({
     required this.id,
+    required this.title,
     required this.categories,
     required this.period,
     required this.amount,
@@ -102,6 +103,9 @@ class CategoryBudget {
   });
 
   final String id;
+
+  /// Judul bebas yang ditampilkan di kartu dan halaman riwayat.
+  final String title;
 
   /// Kategori yang dijumlahkan terhadap satu batas. Tidak kosong.
   final List<String> categories;
@@ -113,6 +117,12 @@ class CategoryBudget {
 
   /// Ambang peringatan, 1–100. Bawaan tabel 80.
   final int warnPercent;
+
+  /// Judul untuk UI; jatuh ke daftar kategori bila data lama kosong.
+  String get displayTitle {
+    final value = title.trim();
+    return value.isEmpty ? label : value;
+  }
 
   /// Label ringkas untuk kartu, mis. `Makan + Transportasi`.
   String get label => categories.join(' + ');
@@ -132,6 +142,75 @@ class BudgetCategoryConflict implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Satu pengeluaran yang masuk hitungan sebuah anggaran.
+///
+/// [amount] selalu positif (nilai absolut baris `expense` yang bertanda
+/// negatif di tabel transaksi). [date] dan [time] memakai bentuk penyimpanan
+/// `YYYY-MM-DD` dan `HH:MM`; layar yang memformatnya.
+class BudgetLine {
+  const BudgetLine({
+    required this.id,
+    required this.amount,
+    required this.date,
+    this.title,
+    this.category,
+    this.time,
+  });
+
+  final String id;
+  final int amount;
+  final String date;
+  final String? title;
+  final String? category;
+  final String? time;
+
+  /// Judul transaksi; bila kosong, pakai kategori supaya baris tidak hampa.
+  String get displayTitle {
+    final name = title?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    final fallback = category?.trim() ?? '';
+    return fallback.isEmpty ? 'Tanpa judul' : fallback;
+  }
+}
+
+/// Transaksi satu periode anggaran, untuk kartu riwayat per periode.
+class BudgetPeriodGroup {
+  const BudgetPeriodGroup({required this.range, required this.lines});
+
+  final BudgetRange range;
+  final List<BudgetLine> lines;
+
+  int get total => lines.fold(0, (sum, line) => sum + line.amount);
+}
+
+/// Kelompokkan transaksi per periode [period] lalu urutkan periode terbaru
+/// di atas. Periode tanpa transaksi tidak menghasilkan grup.
+List<BudgetPeriodGroup> groupBudgetLinesByPeriod(
+  Iterable<BudgetLine> lines,
+  BudgetPeriod period,
+) {
+  final grouped = <String, List<BudgetLine>>{};
+  final ranges = <String, BudgetRange>{};
+  for (final line in lines) {
+    final range = period.rangeFor(line.date);
+    ranges[range.start] = range;
+    grouped.putIfAbsent(range.start, () => []).add(line);
+  }
+  final keys = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+  return [
+    for (final key in keys)
+      BudgetPeriodGroup(
+        range: ranges[key]!,
+        lines: grouped[key]!
+          ..sort((a, b) {
+            final byDate = b.date.compareTo(a.date);
+            if (byDate != 0) return byDate;
+            return (b.time ?? '').compareTo(a.time ?? '');
+          }),
+      ),
+  ];
 }
 
 /// Anggaran beserta pemakaiannya pada periode berjalan.

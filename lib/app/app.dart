@@ -33,7 +33,7 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
-  int _index = 0; // Mulai dari Transaksi, tab pertama Sepran.
+  int _index = 0; // Mulai dari Transaksi, tab pertama aplikasi lama.
 
   /// Tab yang pernah dibuka. Hanya tab ini yang dibangun, sehingga aplikasi
   /// tidak menjalankan empat query basis data sekaligus saat cold start.

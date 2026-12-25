@@ -48,11 +48,11 @@ String deleteBlockMessage(WalletDeleteVerdict verdict) =>
 class WalletName {
   const WalletName._();
 
-  /// Batas panjang nama. Bukan tiruan dari Sepran, hanya batas wajar supaya
+  /// Batas panjang nama. Bukan tiruan dari aplikasi lama, hanya batas wajar supaya
   /// nama tidak merusak tata letak. Keputusan kita.
   static const int maxLength = 40;
 
-  /// Pesan yang dipakai saat nama sudah terpakai. Persis kalimat Sepran,
+  /// Pesan yang dipakai saat nama sudah terpakai. Persis kalimat aplikasi lama,
   /// lihat SPEC §8 kasus tepi "Nama rekening sama".
   static const String duplicateMessage = 'Nama Rekening sudah digunakan';
 

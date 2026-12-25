@@ -3,7 +3,7 @@ import 'report_range.dart';
 
 /// Ringkasan sebuah rentang rekap.
 ///
-/// Lima baris pertama adalah susunan kartu Sepran: **Pengeluaran, Pemasukan,
+/// Lima baris pertama adalah susunan kartu aplikasi lama: **Pengeluaran, Pemasukan,
 /// Selisih, Hutang Piutang, Koreksi Saldo**. SPEC L-1 dan L-1b.
 ///
 /// Saldo Awal, Saldo Akhir, dan Sisa Saldo tidak muncul di kartu bulanan
@@ -87,9 +87,10 @@ class ReportSummary {
 
   /// Pemasukan dikurangi pengeluaran.
   ///
-  /// **SPEC T-17 masih terbuka**: pada satu-satunya hari yang terekam di Sepran,
-  /// Selisih tertulis tanpa tanda minus meski pengeluaran lebih besar. Rumusnya
-  /// dikumpulkan di satu getter ini supaya perbaikan nanti cukup satu baris.
+  /// **SPEC T-17 masih terbuka**: pada satu-satunya hari yang terekam di
+  /// aplikasi lama, selisih tertulis tanpa tanda minus meski pengeluaran lebih
+  /// besar. Rumusnya dikumpulkan di satu getter ini supaya perbaikan nanti
+  /// cukup satu baris.
   int get difference => income - expense;
 
   /// Perubahan saldo selama rentang, di luar saldo awal.

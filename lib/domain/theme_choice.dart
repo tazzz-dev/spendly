@@ -1,4 +1,4 @@
-/// Empat tema berwarna milik Sepran. SPEC G-6 dan ST-4.
+/// Empat tema berwarna milik aplikasi lama. SPEC G-6 dan ST-4.
 ///
 /// Bukan sekadar terang/gelap/sistem: pengguna memilih salah satu dari empat
 /// warna, dan pilihannya tersimpan di setelan. Lihat SPEC §5.12.

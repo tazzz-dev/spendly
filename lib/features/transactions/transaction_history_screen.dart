@@ -11,7 +11,7 @@ import 'transaction_detail_screen.dart';
 /// Halaman **Riwayat**: seluruh transaksi, dikelompokkan per hari.
 /// SPEC §5.9 dan F-1 sampai F-4.
 ///
-/// Sepran hanya mencari pada keterangan dan nama rekening (F-2, F-3). Kita
+/// Aplikasi lama hanya mencari pada keterangan dan nama rekening (F-2, F-3). Kita
 /// menambah judul dan kategori (F-4) karena murah dan sangat terasa.
 class TransactionHistoryScreen extends ConsumerStatefulWidget {
   const TransactionHistoryScreen({super.key});

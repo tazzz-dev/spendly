@@ -1,5 +1,5 @@
 // Jenis pergerakan uang. Murni: tanpa Flutter, tanpa drift, tanpa basis data.
-// Sepran menyimpannya di empat tabel terpisah; kita satu tabel dengan kolom
+// Aplikasi lama menyimpannya di empat tabel terpisah; kita satu tabel dengan kolom
 // `kind`. Lihat SPEC §4 dan DATA-MODEL D2, D3.
 
 /// Kelima jenis pergerakan uang yang mungkin.

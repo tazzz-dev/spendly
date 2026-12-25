@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 
 /// Tanggal lokal sebagai teks `YYYY-MM-DD`.
 ///
-/// Keputusan kita, bukan tiruan Sepran yang menyimpan epoch milidetik.
+/// Keputusan kita, bukan tiruan aplikasi lama yang menyimpan epoch milidetik.
 /// Indonesia tidak memakai DST, sehingga teks lokal menghilangkan seluruh
 /// persoalan zona waktu dan membuat pengelompokan per hari jadi sepele.
 /// Lihat SPEC G-4.

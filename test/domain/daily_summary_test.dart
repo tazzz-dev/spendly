@@ -92,7 +92,7 @@ void main() {
     });
 
     test('SPEC T-17: Selisih tampil tanpa tanda minus', () {
-      // Satu-satunya hari yang terverifikasi dari Sepran: pemasukan 0,
+      // Satu-satunya hari yang terverifikasi dari aplikasi lama: pemasukan 0,
       // pengeluaran 158.000, Selisih tertulis 158.000 — bukan −158.000.
       final summary = DailySummary.of([
         _entry(id: 'a', kind: TxKind.expense, amount: -4000),

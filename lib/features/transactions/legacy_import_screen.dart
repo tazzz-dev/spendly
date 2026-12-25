@@ -7,22 +7,22 @@ import '../../core/money.dart';
 import '../../data/providers.dart';
 import '../../domain/movement.dart';
 import '../../domain/wallet_balance.dart';
-import 'sepran_import.dart';
+import 'legacy_import.dart';
 
-/// Layar **Impor dari Sepran**: memilih berkas Excel hasil ekspor Sepran, lalu
-/// menyalin isinya menjadi transaksi di aplikasi ini.
+/// Layar **Impor dari aplikasi lama**: memilih berkas Excel hasil ekspor
+/// aplikasi lama, lalu menyalin isinya menjadi transaksi di aplikasi ini.
 ///
 /// Ini **salinan**, bukan tautan: sesudah diimpor, kedua aplikasi berdiri
-/// sendiri. Mengubah transaksi di sini tidak mengubah apa pun di Sepran.
-class SepranImportScreen extends ConsumerStatefulWidget {
-  const SepranImportScreen({super.key});
+/// sendiri. Mengubah transaksi di sini tidak mengubah apa pun di aplikasi lama.
+class LegacyImportScreen extends ConsumerStatefulWidget {
+  const LegacyImportScreen({super.key});
 
   @override
-  ConsumerState<SepranImportScreen> createState() => _SepranImportScreenState();
+  ConsumerState<LegacyImportScreen> createState() => _LegacyImportScreenState();
 }
 
-class _SepranImportScreenState extends ConsumerState<SepranImportScreen> {
-  static const SepranWorkbookParser _parser = SepranWorkbookParser();
+class _LegacyImportScreenState extends ConsumerState<LegacyImportScreen> {
+  static const LegacyWorkbookParser _parser = LegacyWorkbookParser();
 
   ImportPreview? _preview;
   String? _fileName;
@@ -38,7 +38,7 @@ class _SepranImportScreenState extends ConsumerState<SepranImportScreen> {
     final wallets = ref.watch(walletBalancesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Impor dari Sepran')),
+      appBar: AppBar(title: const Text('Impor dari aplikasi lama')),
       body: wallets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
@@ -71,9 +71,9 @@ class _SepranImportScreenState extends ConsumerState<SepranImportScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         Text(
-          'Berkas Excel hasil ekspor Sepran dibaca di sini, lalu isinya disalin '
-          'menjadi transaksi. Data di Sepran tidak berubah, dan data di sini '
-          'tidak terhubung ke sana.',
+          'Berkas Excel hasil ekspor aplikasi lama dibaca di sini, lalu isinya '
+          'disalin menjadi transaksi. Data di aplikasi lama tidak berubah, dan '
+          'data di sini tidak terhubung ke sana.',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 16),
@@ -279,7 +279,7 @@ class _SepranImportScreenState extends ConsumerState<SepranImportScreen> {
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
-        SnackBar(content: Text('$count transaksi diimpor dari Sepran')),
+        SnackBar(content: Text('$count transaksi diimpor dari aplikasi lama')),
       );
     } catch (error) {
       if (!mounted) return;

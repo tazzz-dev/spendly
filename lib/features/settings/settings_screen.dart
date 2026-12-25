@@ -9,19 +9,20 @@ import '../../l10n/app_localizations.dart';
 import '../notifications/notification_inbox_button.dart';
 import '../notifications/notification_settings_screen.dart';
 import 'sync_screen.dart';
-import '../transactions/sepran_import_screen.dart';
-import '../transactions/sepran_json_import_screen.dart';
+import '../transactions/legacy_import_screen.dart';
+import '../transactions/legacy_json_import_screen.dart';
 import 'reminder_scheduler.dart';
 import 'settings_localizations.dart';
 
-/// Halaman Pengaturan. SPEC §5.12 dan ST-1: delapan butir Sepran, ditambah satu
-/// butir **Impor dari Sepran** (SPEC X-6) yang tidak ada di Sepran.
+/// Halaman Pengaturan. SPEC §5.12 dan ST-1: delapan butir aplikasi lama,
+/// ditambah satu butir **Impor dari aplikasi lama** (SPEC X-6) yang tidak
+/// ada di aplikasi lama.
 ///
 /// Halaman ini dibuka lewat ikon gerigi di kiri atas tiap tab, karena itu ia
 /// membawa `Scaffold` sendiri.
 ///
 /// Butir yang modul di belakangnya belum dibangun (pembelian, backup) tetap
-/// tampil di daftar supaya urutan layar sesuai Sepran; menekannya hanya
+/// tampil di daftar supaya urutan layar sesuai aplikasi lama; menekannya hanya
 /// memberitahu bahwa fiturnya belum hadir. Lihat SPEC O-9 dan B-9.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -132,19 +133,19 @@ class _SettingsListState extends ConsumerState<_SettingsList> {
             ListTile(
               leading: const Icon(Icons.table_chart_outlined),
               title: const Text('Excel (.xlsx)'),
-              subtitle: const Text('Ekspor Sepran: transaksi saja'),
+              subtitle: const Text('Ekspor aplikasi lama: transaksi saja'),
               onTap: () =>
-                  Navigator.of(sheetContext).pop(const SepranImportScreen()),
+                  Navigator.of(sheetContext).pop(const LegacyImportScreen()),
             ),
             ListTile(
               leading: const Icon(Icons.data_object_outlined),
               title: const Text('JSON (.json)'),
               subtitle: const Text(
-                'Dari HP Sepran: transaksi dan saldo tiap rekening',
+                'Dari HP aplikasi lama: transaksi dan saldo tiap rekening',
               ),
               onTap: () =>
                   Navigator.of(sheetContext)
-                      .pop(const SepranJsonImportScreen()),
+                      .pop(const LegacyJsonImportScreen()),
             ),
           ],
         ),
@@ -195,11 +196,11 @@ class _SettingsListState extends ConsumerState<_SettingsList> {
           onTap: () => _notAvailableYet(context),
         ),
         ListTile(
-          // SPEC X-6 dan X-12. Menyalin data Sepran sekali jalan — bukan
+          // SPEC X-6 dan X-12. Menyalin data aplikasi lama sekali jalan — bukan
           // tautan. Dua sumber berkas: Excel (transaksi saja) dan JSON (dari
           // HP, lengkap dengan saldo tiap rekening).
           leading: const Icon(Icons.upload_file_outlined),
-          title: const Text('Impor dari Sepran'),
+          title: const Text('Impor dari aplikasi lama'),
           subtitle: const Text(
             'Salin dari berkas Excel (.xlsx) atau JSON (.json)',
           ),

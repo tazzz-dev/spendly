@@ -8,7 +8,7 @@ import 'package:drift/drift.dart';
 /// Semua tabel memakai hapus lunak (`deleted_at`), bukan hapus permanen.
 /// Lihat SPEC T-8.
 
-/// Wadah uang. Sepran menyebutnya "Rekening".
+/// Wadah uang. Aplikasi lama menyebutnya "Rekening".
 class Wallets extends Table {
   TextColumn get id => text()();
 
@@ -92,7 +92,7 @@ class Transactions extends Table {
 
 /// Daftar saran judul dan kategori.
 ///
-/// Menggabungkan `judul_data_harian` dan `kategori_data_harian` milik Sepran
+/// Menggabungkan `judul_data_harian` dan `kategori_data_harian` milik aplikasi lama
 /// menjadi satu tabel, dibedakan kolom `type`.
 /// Lihat SPEC §5.5 dan DATA-MODEL SG-1 sampai SG-6.
 class Suggestions extends Table {
@@ -127,7 +127,7 @@ class Suggestions extends Table {
 class Debts extends Table {
   TextColumn get id => text()();
 
-  /// Nama orang atau keperluan. Sepran memakai kolom `nama`. Lihat SPEC H-5.
+  /// Nama orang atau keperluan. Aplikasi lama memakai kolom `nama`. Lihat SPEC H-5.
   TextColumn get partyName => text()();
 
   TextColumn get phone => text().nullable()();
@@ -154,7 +154,7 @@ class Debts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Entri bertanda pada satu catatan hutang. Nama asli Sepran: `hutang_detail`.
+/// Entri bertanda pada satu catatan hutang. Nama asli aplikasi lama: `hutang_detail`.
 ///
 /// `amount` positif berarti menerima, negatif berarti memberi.
 /// Lihat SPEC H-11 dan DATA-MODEL.
@@ -177,10 +177,13 @@ class DebtEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Anggaran. Tidak ada di Sepran, jadi ini rancangan kita sendiri.
+/// Anggaran. Tidak ada di aplikasi lama, jadi ini rancangan kita sendiri.
 /// Lihat SPEC §5.7 dan §11.
 class Budgets extends Table {
   TextColumn get id => text()();
+
+  /// Judul bebas yang ditampilkan di kartu dan halaman riwayat.
+  TextColumn get title => text()();
 
   /// Nama kategori sebagai teks, selaras dengan `transactions.category`.
   TextColumn get category => text()();
@@ -214,21 +217,6 @@ class BudgetCategories extends Table {
   /// Nama kategori, selaras dengan `transactions.category`.
   TextColumn get category => text()();
 
-  IntColumn get deletedAt => integer().nullable()();
-  IntColumn get createdAt => integer()();
-  IntColumn get updatedAt => integer()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-
-/// Rekap kustom yang disimpan. Nama asli Sepran: `laporan_data_harian`.
-/// Lihat SPEC L-8.
-class CustomReports extends Table {
-  TextColumn get id => text()();
-  TextColumn get name => text()();
-  TextColumn get startDate => text()();
-  TextColumn get endDate => text()();
   IntColumn get deletedAt => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

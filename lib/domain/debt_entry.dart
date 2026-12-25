@@ -3,8 +3,9 @@ import 'debt_rules.dart';
 
 /// Satu entri bertanda pada sebuah catatan hutang.
 ///
-/// Nama aslinya di Sepran: `hutang_detail`. `amount` positif berarti menerima,
-/// negatif berarti memberi, dan tidak pernah nol (DATA-MODEL `debt_entries`).
+/// Nama aslinya di aplikasi lama: `hutang_detail`. `amount` positif berarti
+/// menerima, negatif berarti memberi, dan tidak pernah nol
+/// (DATA-MODEL `debt_entries`).
 ///
 /// Murni: tanpa Flutter, tanpa drift.
 class DebtEntry {

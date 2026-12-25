@@ -1,15 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pencatatan_keuangan/features/transactions/sepran_json_import.dart';
+import 'package:pencatatan_keuangan/features/transactions/legacy_json_import.dart';
 
 /// Membaca berkas contoh yang bentuknya sama dengan ekspor JSON dari HP.
-SepranJsonPreview sample() => const SepranJsonParser().parse(
-  File('test/fixtures/sepran_sample.json').readAsStringSync(),
+LegacyJsonPreview sample() => const LegacyJsonParser().parse(
+  File('test/fixtures/legacy_sample.json').readAsStringSync(),
 );
 
 void main() {
-  const parser = SepranJsonParser();
+  const parser = LegacyJsonParser();
 
   test('membaca transaksi dan saldo rekening dari berkas contoh', () {
     final preview = sample();
@@ -25,7 +25,7 @@ void main() {
     expect(preview.lastDate, '2026-10-21');
 
     final transfer = preview.rows.firstWhere(
-      (row) => row.kind == SepranJsonKind.transfer,
+      (row) => row.kind == LegacyJsonKind.transfer,
     );
     expect(transfer.date, '2026-10-19');
     expect(transfer.time, '09:30');
@@ -37,14 +37,14 @@ void main() {
     expect(transfer.counterWalletDelta, 100000);
 
     final income = preview.rows.firstWhere(
-      (row) => row.kind == SepranJsonKind.income,
+      (row) => row.kind == LegacyJsonKind.income,
     );
     expect(income.amount, 250000);
     expect(income.title, 'Gaji');
     expect(income.category, 'Gaji');
 
     final expense = preview.rows.firstWhere(
-      (row) => row.kind == SepranJsonKind.expense,
+      (row) => row.kind == LegacyJsonKind.expense,
     );
     expect(expense.amount, -10000);
     expect(expense.wallet, 'Gopay');

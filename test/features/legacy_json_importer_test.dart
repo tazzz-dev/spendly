@@ -8,8 +8,8 @@ import 'package:pencatatan_keuangan/data/wallet_repository.dart';
 import 'package:pencatatan_keuangan/domain/tx_kind.dart';
 import 'package:pencatatan_keuangan/domain/tx_rules.dart';
 import 'package:pencatatan_keuangan/domain/wallet_type.dart';
-import 'package:pencatatan_keuangan/features/transactions/sepran_json_import.dart';
-import 'package:pencatatan_keuangan/features/transactions/sepran_json_importer.dart';
+import 'package:pencatatan_keuangan/features/transactions/legacy_json_import.dart';
+import 'package:pencatatan_keuangan/features/transactions/legacy_json_importer.dart';
 
 /// Impor JSON harus menghasilkan saldo akhir yang **sama** dengan saldo target
 /// di berkas, termasuk untuk pindah saldo yang menyentuh dua rekening.
@@ -17,13 +17,13 @@ void main() {
   late AppDatabase db;
   late TransactionRepository transactions;
   late WalletRepository wallets;
-  late SepranJsonImporter importer;
+  late LegacyJsonImporter importer;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     transactions = TransactionRepository(db);
     wallets = WalletRepository(db);
-    importer = SepranJsonImporter(
+    importer = LegacyJsonImporter(
       db: db,
       wallets: wallets,
       transactions: transactions,
@@ -32,13 +32,13 @@ void main() {
 
   tearDown(() => db.close());
 
-  SepranJsonPreview sample() => const SepranJsonParser().parse(
-    File('test/fixtures/sepran_sample.json').readAsStringSync(),
+  LegacyJsonPreview sample() => const LegacyJsonParser().parse(
+    File('test/fixtures/legacy_sample.json').readAsStringSync(),
   );
 
-  List<SepranNewWallet> createAll(SepranJsonPreview preview) => [
+  List<LegacyNewWallet> createAll(LegacyJsonPreview preview) => [
     for (final wallet in preview.wallets)
-      SepranNewWallet(
+      LegacyNewWallet(
         name: wallet.name,
         openingBalance: wallet.openingBalance ?? 0,
         type: WalletType.other,
@@ -152,7 +152,7 @@ void main() {
       color: 0xFF43A047,
     );
 
-    final preview = const SepranJsonParser().parse('''
+    final preview = const LegacyJsonParser().parse('''
 {
   "wallet_balances": [{"name": "Dompet Lama", "balance": "10000"}],
   "transactions": [
@@ -195,11 +195,11 @@ void main() {
   test('gagal di tengah membatalkan rekening yang baru dibuat', () async {
     // Rekening tujuan sengaja tidak ada, sehingga impor gagal sesudah rekening
     // asal dibuat. Satu transaksi basis data harus mengembalikan semuanya.
-    final preview = SepranJsonPreview(
+    final preview = LegacyJsonPreview(
       rows: const [
-        SepranJsonTransaction(
+        LegacyJsonTransaction(
           date: '2026-10-01',
-          kind: SepranJsonKind.transfer,
+          kind: LegacyJsonKind.transfer,
           amount: 1000,
           title: 'Pindah',
           category: 'Transfer',
@@ -208,7 +208,7 @@ void main() {
         ),
       ],
       wallets: const [
-        SepranJsonWalletSummary(
+        LegacyJsonWalletSummary(
           name: 'Rekening Baru',
           targetBalance: 5000,
           openingBalance: 6000,
@@ -224,7 +224,7 @@ void main() {
       importer.import(
         preview: preview,
         newWallets: const [
-          SepranNewWallet(
+          LegacyNewWallet(
             name: 'Rekening Baru',
             openingBalance: 6000,
             type: WalletType.other,

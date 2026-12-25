@@ -39,7 +39,7 @@ class DailySummary {
 
   /// Selisih pemasukan dan pengeluaran, **selalu tanpa tanda minus**.
   ///
-  /// SPEC T-17 semula `[?]`: pada satu-satunya hari yang terekam di Sepran
+  /// SPEC T-17 semula `[?]`: pada satu-satunya hari yang terekam di aplikasi lama
   /// (pemasukan 0, pengeluaran 158.000) kolom Selisih tertulis **158.000 tanpa
   /// tanda minus**, padahal pemasukan dikurangi pengeluaran bernilai −158.000.
   ///

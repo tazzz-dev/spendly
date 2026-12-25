@@ -6,7 +6,7 @@
 
 /// Teks dan validasi form hutang.
 ///
-/// Sebagian pesan Sepran disalin apa adanya supaya paritas terjaga.
+/// Sebagian pesan aplikasi lama disalin apa adanya supaya paritas terjaga.
 class DebtRules {
   const DebtRules._();
 
@@ -51,7 +51,7 @@ class DebtRules {
 
   static const String amountNotPositive = 'Jumlah harus lebih besar dari nol.';
 
-  /// Batas panjang, keputusan kita. Bukan tiruan Sepran: hanya pagar supaya
+  /// Batas panjang, keputusan kita. Bukan tiruan aplikasi lama: hanya pagar supaya
   /// tata letak daftar tidak rusak.
   static const int maxPartyNameLength = 60;
   static const int maxPhoneLength = 25;

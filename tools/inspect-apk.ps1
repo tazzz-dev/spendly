@@ -14,10 +14,10 @@
     Path ke file APK yang mau diperiksa.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File tools\inspect-apk.ps1 -Apk _apk\sepran.apk
+    powershell -ExecutionPolicy Bypass -File tools\inspect-apk.ps1 -Apk _apk\<nama-aplikasi>\base.apk
 
 .EXAMPLE
-    .\tools\inspect-apk.ps1 _apk\sepran.apk
+    .\tools\inspect-apk.ps1 _apk\<nama-aplikasi>\base.apk
 #>
 [CmdletBinding()]
 param(

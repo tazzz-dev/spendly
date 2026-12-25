@@ -146,6 +146,43 @@ void main() {
     expect(find.text('Kategori'), findsOneWidget);
   });
 
+  testWidgets('geser daftar memindah hari, lalu kembali', (tester) async {
+    await pumpList(tester, [
+      entry(
+        id: 'a',
+        kind: TxKind.income,
+        amount: 10000,
+        title: 'Judul',
+        category: 'Kategori',
+      ),
+    ]);
+
+    final today = AppDate.today();
+    final tomorrow = AppDate.shift(today, 1);
+
+    // Geser ke kiri = hari berikutnya.
+    await tester.fling(
+      find.byKey(const Key('day_swipe_area')),
+      const Offset(-300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppDate.weekdayReadable(tomorrow)), findsOneWidget);
+    expect(find.text('Belum ada transaksi'), findsOneWidget);
+
+    // Geser ke kanan = hari sebelumnya, kembali ke hari ini.
+    await tester.fling(
+      find.byKey(const Key('day_swipe_area')),
+      const Offset(300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppDate.weekdayReadable(today)), findsOneWidget);
+    expect(find.text('Kategori'), findsOneWidget);
+  });
+
   testWidgets('SPEC T-14/T-15: menu tambah hanya tiga pilihan, tanpa Koreksi', (
     tester,
   ) async {

@@ -10,6 +10,11 @@ class ReportConfig {
   const ReportConfig({
     this.startDay = ReportRules.defaultStartDay,
     this.accumulateBalance = ReportRules.defaultAccumulate,
+    this.incomeStart = ReportRules.defaultIncomeStart,
+    this.incomeEnd = ReportRules.defaultIncomeEnd,
+    this.expenseStart = ReportRules.defaultExpenseStart,
+    this.expenseEnd = ReportRules.defaultExpenseEnd,
+    this.pageSize = ReportRules.defaultPageSize,
   });
 
   /// Hari dimulainya periode rekap. SPEC L-7b.
@@ -19,24 +24,62 @@ class ReportConfig {
   /// SPEC L-9.
   final bool accumulateBalance;
 
-  ReportConfig copyWith({int? startDay, bool? accumulateBalance}) =>
-      ReportConfig(
-        startDay: startDay ?? this.startDay,
-        accumulateBalance: accumulateBalance ?? this.accumulateBalance,
-      );
+  /// Hari pertama jendela dana tab Custom, 1 = Senin … 7 = Minggu.
+  final int incomeStart;
+  final int incomeEnd;
+
+  /// Hari pertama jendela pengeluaran tab Custom.
+  final int expenseStart;
+  final int expenseEnd;
+
+  /// Banyak kartu per halaman di tab Custom dan riwayat anggaran.
+  final int pageSize;
+
+  ReportConfig copyWith({
+    int? startDay,
+    bool? accumulateBalance,
+    int? incomeStart,
+    int? incomeEnd,
+    int? expenseStart,
+    int? expenseEnd,
+    int? pageSize,
+  }) => ReportConfig(
+    startDay: startDay ?? this.startDay,
+    accumulateBalance: accumulateBalance ?? this.accumulateBalance,
+    incomeStart: incomeStart ?? this.incomeStart,
+    incomeEnd: incomeEnd ?? this.incomeEnd,
+    expenseStart: expenseStart ?? this.expenseStart,
+    expenseEnd: expenseEnd ?? this.expenseEnd,
+    pageSize: pageSize ?? this.pageSize,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is ReportConfig &&
       other.startDay == startDay &&
-      other.accumulateBalance == accumulateBalance;
+      other.accumulateBalance == accumulateBalance &&
+      other.incomeStart == incomeStart &&
+      other.incomeEnd == incomeEnd &&
+      other.expenseStart == expenseStart &&
+      other.expenseEnd == expenseEnd &&
+      other.pageSize == pageSize;
 
   @override
-  int get hashCode => Object.hash(startDay, accumulateBalance);
+  int get hashCode => Object.hash(
+    startDay,
+    accumulateBalance,
+    incomeStart,
+    incomeEnd,
+    expenseStart,
+    expenseEnd,
+    pageSize,
+  );
 
   @override
   String toString() =>
-      'ReportConfig(startDay: $startDay, accumulate: $accumulateBalance)';
+      'ReportConfig(startDay: $startDay, accumulate: $accumulateBalance, '
+      'income: $incomeStart–$incomeEnd, expense: $expenseStart–$expenseEnd, '
+      'pageSize: $pageSize)';
 }
 
 /// Aturan tetap modul Rekap.
@@ -54,6 +97,27 @@ class ReportRules {
   /// SPEC L-7: Saldo Akumulasi bawaan **mati**.
   static const bool defaultAccumulate = false;
 
+  /// Jendela bawaan tab Custom: dana Jumat–Kamis, pengeluaran Senin–Minggu.
+  /// 1 = Senin … 7 = Minggu.
+  static const int defaultIncomeStart = 5;
+  static const int defaultIncomeEnd = 4;
+  static const int defaultExpenseStart = 1;
+  static const int defaultExpenseEnd = 7;
+
+  /// Hari dalam minggu selalu 1–7; nilai lain jatuh ke bawaan terkait.
+  static int clampWeekday(int value, {required int fallback}) =>
+      value < 1 || value > 7 ? fallback : value;
+
+  /// Pilihan jumlah kartu per halaman. SPEC L-20.
+  static const List<int> pageSizes = [10, 25, 50];
+
+  /// SPEC L-20: bawaan 25 kartu per halaman.
+  static const int defaultPageSize = 25;
+
+  /// Nilai di luar pilihan jatuh ke [defaultPageSize].
+  static int clampPageSize(int value) =>
+      pageSizes.contains(value) ? value : defaultPageSize;
+
   /// Berapa kategori atau judul yang ditampilkan utuh sebelum sisanya
   /// digabung menjadi baris "Lainnya". SPEC L-4.
   static const int breakdownLimit = 7;
@@ -69,30 +133,9 @@ class ReportRules {
   /// Kunci setelan di tabel `app_settings`.
   static const String settingStartDay = 'report.start_day';
   static const String settingAccumulate = 'report.accumulate_balance';
-
-  /// SPEC L-8: nama rekap kustom.
-  static const int maxCustomNameLength = 40;
-  static const String customNameRequired = 'Nama rekap harus diisi.';
-  static const String customNameTooLong = 'Nama rekap terlalu panjang.';
-
-  /// SPEC L-8: tanggal akhir tidak boleh lebih kecil dari tanggal awal.
-  static const String customRangeInvalid =
-      'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.';
-
-  /// Memeriksa isi form rekap kustom. Mengembalikan pesan galat, atau null.
-  static String? validateCustom({
-    required String? name,
-    required String? start,
-    required String? end,
-  }) {
-    final trimmed = (name ?? '').trim();
-    if (trimmed.isEmpty) return customNameRequired;
-    if (trimmed.length > maxCustomNameLength) return customNameTooLong;
-    if ((start ?? '').isEmpty || (end ?? '').isEmpty) {
-      return customRangeInvalid;
-    }
-    // Tanggal `YYYY-MM-DD` sudah terurut secara leksikografis.
-    if (end!.compareTo(start!) < 0) return customRangeInvalid;
-    return null;
-  }
+  static const String settingIncomeStart = 'report.income_start';
+  static const String settingIncomeEnd = 'report.income_end';
+  static const String settingExpenseStart = 'report.expense_start';
+  static const String settingExpenseEnd = 'report.expense_end';
+  static const String settingPageSize = 'report.page_size';
 }

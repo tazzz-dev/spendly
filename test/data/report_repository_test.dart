@@ -259,38 +259,6 @@ void main() {
     });
   });
 
-  group('rekap kustom (SPEC L-8)', () {
-    test('simpan, ubah, dan hapus lunak', () async {
-      final id = await reports.createCustomReport(
-        name: 'Liburan',
-        startDate: '2026-10-01',
-        endDate: '2026-10-10',
-      );
-
-      var list = await reports.watchCustomReports().first;
-      expect(list.single.name, 'Liburan');
-      expect(list.single.range.start, '2026-10-01');
-
-      await reports.updateCustomReport(
-        id: id,
-        name: 'Liburan Akhir Tahun',
-        startDate: '2026-10-01',
-        endDate: '2026-10-20',
-      );
-
-      list = await reports.watchCustomReports().first;
-      expect(list.single.name, 'Liburan Akhir Tahun');
-      expect(list.single.endDate, '2026-10-20');
-
-      await reports.softDeleteCustomReport(id);
-      expect(await reports.watchCustomReports().first, isEmpty);
-
-      // Hapus lunak: barisnya masih ada, hanya ditandai. INV-5.
-      final rows = await db.select(db.customReports).get();
-      expect(rows.single.deletedAt, isNotNull);
-    });
-  });
-
   group('setelan rekap (SPEC L-7)', () {
     test('bawaan: mulai tanggal 1, akumulasi mati', () async {
       final config = await settings.read();
@@ -315,6 +283,41 @@ void main() {
       );
 
       expect((await settings.read()).startDay, 28);
+    });
+
+    test('jumlah per halaman bawaan 25 dan tersimpan', () async {
+      expect((await settings.read()).pageSize, ReportRules.defaultPageSize);
+
+      await settings.save(const ReportConfig(pageSize: 10));
+
+      expect((await settings.read()).pageSize, 10);
+    });
+
+    test('jumlah per halaman di luar pilihan jatuh ke bawaan', () async {
+      await settings.save(const ReportConfig(pageSize: 33));
+
+      expect((await settings.read()).pageSize, ReportRules.defaultPageSize);
+    });
+
+    test('menyimpan satu setelan tidak menghapus setelan lain', () async {
+      await settings.save(
+        const ReportConfig(
+          startDay: 25,
+          incomeStart: 3,
+          incomeEnd: 2,
+          pageSize: 50,
+        ),
+      );
+      await settings.save(
+        (await settings.read()).copyWith(accumulateBalance: true),
+      );
+
+      final config = await settings.read();
+      expect(config.startDay, 25);
+      expect(config.incomeStart, 3);
+      expect(config.incomeEnd, 2);
+      expect(config.pageSize, 50);
+      expect(config.accumulateBalance, isTrue);
     });
   });
 }

@@ -6,14 +6,14 @@ Versi 1.0 · Selaras dengan `docs/SPEC.md` versi 1.0 · Flutter + SQLite (disara
 
 | # | Keputusan | Alasan |
 | --- | --- | --- |
-| D1 | Uang disimpan sebagai `INTEGER` rupiah utuh. Dilarang `REAL`. | Menghindari galat pembulatan. Sepran memakai `REAL`; lihat SPEC G-11. |
-| D2 | Satu tabel `transactions` untuk semua jenis pergerakan uang, dibedakan kolom `kind`. | Rumus saldo menjadi satu penjumlahan. Sepran memakai empat tabel terpisah; lihat SPEC S-7. |
+| D1 | Uang disimpan sebagai `INTEGER` rupiah utuh. Dilarang `REAL`. | Menghindari galat pembulatan. Aplikasi lama memakai `REAL`; lihat SPEC G-11. |
+| D2 | Satu tabel `transactions` untuk semua jenis pergerakan uang, dibedakan kolom `kind`. | Rumus saldo menjadi satu penjumlahan. Aplikasi lama memakai empat tabel terpisah; lihat SPEC S-7. |
 | D3 | `amount` disimpan **ber-tanda** dan tidak pernah 0. Pemasukan positif, pengeluaran negatif. | Rumus saldo jadi `opening_balance + SUM(amount)`, tanpa `CASE WHEN`. |
 | D4 | Pindah Saldo diwakili **dua baris** terhubung `transfer_group_id`. Tidak ada tabel grup terpisah. | Cukup. Kedua baris membawa tanggal, jam, dan keterangan yang sama. |
 | D5 | Tanggal disimpan sebagai teks lokal `YYYY-MM-DD`. | SPEC G-4. |
-| D6 | Semua penghapusan memakai kolom `deleted_at`. | SPEC T-8. Sepran menghapus permanen; lihat INV-5. |
+| D6 | Semua penghapusan memakai kolom `deleted_at`. | SPEC T-8. Aplikasi lama menghapus permanen; lihat INV-5. |
 | D7 | Primary key memakai UUID, bukan auto-increment. | Aman saat pemulihan backup dan penggabungan dari perangkat lain. |
-| D8 | Judul dan kategori adalah **teks bebas** di dalam `transactions`, bukan kunci asing ke tabel kategori. | Meniru Sepran (SPEC C-1). Daftar saran disimpan terpisah dan dikelola lewat layar Kelola Kategori. |
+| D8 | Judul dan kategori adalah **teks bebas** di dalam `transactions`, bukan kunci asing ke tabel kategori. | Meniru aplikasi lama (SPEC C-1). Daftar saran disimpan terpisah dan dikelola lewat layar Kelola Kategori. |
 | D9 | Biaya admin Pindah Saldo disimpan sebagai baris `expense` **ketiga** dengan `transfer_group_id` yang sama, bukan kolom baru. | Saldo asal otomatis terpotong jumlah transfer + biaya, rekap menampilkannya sebagai pengeluaran biasa, dan tidak perlu migrasi skema (SPEC S-6). |
 
 ## Skema tabel
@@ -36,7 +36,7 @@ Versi 1.0 · Selaras dengan `docs/SPEC.md` versi 1.0 · Flutter + SQLite (disara
 | `deleted_at` | INTEGER | |
 | `created_at` / `updated_at` | INTEGER NOT NULL | Epoch ms |
 
-Pemetaan dari Sepran: `balance` → `opening_balance`, `frequentlyUsed` → `use_count`, `walletTypeDesc` → `type`.
+Pemetaan dari aplikasi lama: `balance` → `opening_balance`, `frequentlyUsed` → `use_count`, `walletTypeDesc` → `type`.
 
 **Impor JSON dari HP (SPEC X-12).** Berkas JSON membawa saldo **akhir**
 (`wallet_balances[].balance`), bukan saldo awal. Karena itu nilainya tidak
@@ -96,7 +96,7 @@ idx_tx_debt_entry      ON transactions(debt_entry_id)
 
 ### `suggestions`
 
-Menggantikan `kategori_data_harian` dan `judul_data_harian` milik Sepran. Satu
+Menggantikan `kategori_data_harian` dan `judul_data_harian` milik aplikasi lama. Satu
 tabel, dibedakan kolom `type`.
 
 | Kolom | Tipe | Keterangan |
@@ -105,8 +105,8 @@ tabel, dibedakan kolom `type`.
 | `type` | TEXT NOT NULL | `title` \| `category` |
 | `name` | TEXT NOT NULL | |
 | `kind` | TEXT NOT NULL | `income` \| `expense` (SPEC C-3) |
-| `use_count` | INTEGER NOT NULL DEFAULT 0 | `digunakan` di Sepran |
-| `last_used_at` | INTEGER NULL | `terakhirDigunakan` di Sepran |
+| `use_count` | INTEGER NOT NULL DEFAULT 0 | `digunakan` di aplikasi lama |
+| `last_used_at` | INTEGER NULL | `terakhirDigunakan` di aplikasi lama |
 | `created_at` / `updated_at` | INTEGER NOT NULL | |
 | — | — | `UNIQUE(type, name, kind)` |
 
@@ -125,7 +125,7 @@ Aturan pengelolaan:
 
 Satu baris = satu catatan (orang atau keperluan). **Tidak ada kolom jumlah dan
 tidak ada kolom arah pergerakan.** Nominal dan arah pergerakan diturunkan dari
-entrinya — persis seperti Sepran (SPEC H-3, H-4).
+entrinya — persis seperti aplikasi lama (SPEC H-3, H-4).
 
 Sejak skema v2 ada tiga kolom **target** yang bersifat metadata: ia tidak
 pernah menjadi pergerakan uang, tidak menulis `debt_entries`, dan tidak
@@ -277,9 +277,32 @@ WHERE category IS NOT NULL AND TRIM(category) <> '';
 INSERT INTO schema_migrations (version, applied_at) VALUES (4, :sekarang);
 ```
 
+### Migrasi v4 → v5 (RW-10)
+
+Anggaran mendapat judul wajib. Baris lama diberi judul dari ringkasan kategori
+lamanya supaya tidak ada anggaran tanpa judul; batas, periode, dan transaksi
+lama tidak diubah.
+
+```sql
+ALTER TABLE budgets ADD COLUMN title TEXT NOT NULL DEFAULT '';
+UPDATE budgets SET title = category WHERE TRIM(title) = '';
+INSERT INTO schema_migrations (version, applied_at) VALUES (5, :sekarang);
+```
+
+### Migrasi v5 → v6 (RW-10)
+
+Tab Custom berjendela menggantikan rekap kustom tersimpan. Tabelnya dibuang;
+transaksi, anggaran, dan hutang tidak disentuh. Definisi rekap tersimpan lama
+hilang permanen.
+
+```sql
+DROP TABLE IF EXISTS custom_reports;
+INSERT INTO schema_migrations (version, applied_at) VALUES (6, :sekarang);
+```
+
 ### `debt_entries`
 
-Buku besar dua arah untuk satu catatan hutang. Nama aslinya di Sepran:
+Buku besar dua arah untuk satu catatan hutang. Nama aslinya di aplikasi lama:
 `hutang_detail`.
 
 | Kolom | Tipe | Keterangan |
@@ -302,6 +325,7 @@ terhubung lewat `transactions.debt_entry_id`.
 | Kolom | Tipe | Keterangan |
 | --- | --- | --- |
 | `id` | TEXT PK | |
+| `title` | TEXT NOT NULL | Judul bebas yang ditampilkan di kartu dan halaman riwayat |
 | `category` | TEXT NOT NULL | Ringkasan kompatibilitas; sumber kebenaran ada di `budget_categories` |
 | `period` | TEXT NOT NULL | `monthly` \| `weekly` |
 | `amount` | INTEGER NOT NULL | |
@@ -318,7 +342,7 @@ terhubung lewat `transactions.debt_entry_id`.
 | `deleted_at` | INTEGER | |
 | `created_at` / `updated_at` | INTEGER NOT NULL | |
 
-> **Kita putuskan sendiri, bukan meniru.** Sepran tidak punya menu Anggaran sama
+> **Kita putuskan sendiri, bukan meniru.** aplikasi lama tidak punya menu Anggaran sama
 > sekali di versi 5.2.2 (SPEC §5.7), jadi tidak ada bentuk asli untuk ditiru.
 > Struktur di atas adalah rancangan kita, dan bebas diubah sesuai kebutuhan
 > fitur pembeda di SPEC §11.
@@ -333,19 +357,6 @@ terhubung lewat `transactions.debt_entry_id`.
 > saldo, koreksi, pemasukan, dan cermin hutang tidak ikut.
 > `start_date`/`end_date` masih reserved untuk anggaran satu kali; nilai `NULL`
 > berarti mengikuti periode berulang.
-
-### `custom_reports`
-
-| Kolom | Tipe | Keterangan |
-| --- | --- | --- |
-| `id` | TEXT PK | |
-| `name` | TEXT NOT NULL | Judul rekap (SPEC L-8) |
-| `start_date` | TEXT NOT NULL | |
-| `end_date` | TEXT NOT NULL | Harus ≥ `start_date` |
-| `deleted_at` | INTEGER | |
-| `created_at` / `updated_at` | INTEGER NOT NULL | |
-
-Pemetaan dari Sepran: `laporan_data_harian` → `custom_reports`.
 
 ### `notification_drafts`
 
@@ -428,7 +439,7 @@ Kunci-nilai sederhana: `key` TEXT PK, `value` TEXT. Untuk seluruh setelan SPEC �
 | `version` | INTEGER PK |
 | `applied_at` | INTEGER NOT NULL |
 
-Wajib ada sejak versi 1, agar pemulihan backup dari versi berbeda dapat ditolak dengan aman (SPEC B-10). Versi saat ini: **4** (v1 awal, v2 target hutang, v3 notifikasi, v4 kategori anggaran jamak).
+Wajib ada sejak versi 1, agar pemulihan backup dari versi berbeda dapat ditolak dengan aman (SPEC B-10). Versi saat ini: **6** (v1 awal, v2 target hutang, v3 notifikasi, v4 kategori anggaran jamak, v5 judul anggaran, v6 rekap kustom tersimpan dibuang).
 
 ## Query inti
 
@@ -510,11 +521,11 @@ ORDER BY date DESC, time DESC;
 | RW-13 | Keunikan nama rekening ditegakkan **index unik parsial** `idx_wallets_name_active` pada `wallets(name) WHERE deleted_at IS NULL` — bukan `unique()` pada kolomnya. Sebabnya hapus lunak: baris lama tetap ada, jadi index penuh akan membuat nama rekening yang sudah dihapus tidak pernah bisa dipakai lagi. Diperiksa juga lebih dulu di lapisan repository supaya pesannya jelas bagi pengguna. |
 | RW-14 | Rekening diperiksa tidak boleh dihapus bila masih ditunjuk salah satu dari tiga tempat: `transactions.wallet_id`, `transactions.counter_wallet_id`, atau `debt_entries.wallet_id`. Melewatkan satu saja akan membuat aturan R-4 bocor. |
 
-## Pemetaan lengkap dari Sepran
+## Pemetaan lengkap dari aplikasi lama
 
 Untuk memudahkan pemeriksaan paritas saat menguji berdampingan.
 
-| Sepran | Kita | Catatan |
+| Aplikasi lama | Kita | Catatan |
 | --- | --- | --- |
 | `wallet.balance` | `wallets.opening_balance` | Nilai dasar yang diisi pengguna |
 | `wallet.frequentlyUsed` | `wallets.use_count` | |
@@ -525,13 +536,12 @@ Untuk memudahkan pemeriksaan paritas saat menguji berdampingan.
 | `data_harian.kategori` | `transactions.category` | |
 | `data_harian.keterangan` | `transactions.note` | |
 | `data_harian.time` | `transactions.time` | |
-| `data_harian.tanggal` | `transactions.date` | Sepran epoch ms; kita teks. Lihat D5. |
+| `data_harian.tanggal` | `transactions.date` | aplikasi lama epoch ms; kita teks. Lihat D5. |
 | `balance_transfer` | 2 baris `transactions` (`transfer_out`, `transfer_in`) | Lihat D4 |
 | `balance_correction` | `transactions` (`kind='correction'`) | |
 | `kategori_data_harian` | `suggestions` (`type='category'`) | |
 | `judul_data_harian` | `suggestions` (`type='title'`) | |
 | `hutang` | `debts` | Tanpa kolom jumlah maupun arah; keduanya diturunkan dari entri |
 | `hutang_detail` | `debt_entries` | Nominal **bertanda** |
-| `laporan_data_harian` | `custom_reports` | |
-| — (fitur belum dirilis di Sepran) | `budgets`, `budget_categories` | Rancangan kita sendiri; kategori jamak |
+| — (fitur belum dirilis di aplikasi lama) | `budgets`, `budget_categories` | Rancangan kita sendiri; kategori jamak |
 | — (di luar SQLite) | `app_settings` | |

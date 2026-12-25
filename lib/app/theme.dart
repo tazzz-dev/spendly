@@ -25,7 +25,7 @@ class AppThemeSpec {
 
   /// Warna aksen yang dipakai apa adanya: bilah atas, tombol tambah, tab
   /// terpilih. Sengaja terpisah dari `seed` karena Material menurunkan `primary`
-  /// menjadi nada 40 yang lebih kusam, sedangkan Sepran memakai warna penuh.
+  /// menjadi nada 40 yang lebih kusam, sedangkan aplikasi lama memakai warna penuh.
   final Color primary;
 
   /// Menerangkan skema warnanya terang atau gelap.
@@ -57,7 +57,7 @@ const Map<AppTheme, AppThemeSpec> appThemeSpecs = {
 
 /// Tema aplikasi: satu sumber warna untuk seluruh layar. SPEC G-6 dan ST-4.
 ///
-/// Bentuknya mengikuti Sepran, yang dipastikan dari tangkapan layarnya:
+/// Bentuknya mengikuti aplikasi lama, yang dipastikan dari tangkapan layarnya:
 ///
 /// - bilah atas **berwarna pekat** dengan teks putih dan judul di tengah,
 ///   bukan bilah tipis bertinta seperti bawaan Material 3;
@@ -157,7 +157,7 @@ ThemeData buildAppTheme(AppTheme theme) {
       space: 1,
     ),
     // SPEC L-14 dan layar Rekap: pilihan Realtime/Bulanan/Custom memakai aksen
-    // penuh untuk yang terpilih, seperti Sepran.
+    // penuh untuk yang terpilih, seperti aplikasi lama.
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith(

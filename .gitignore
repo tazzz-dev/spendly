@@ -26,7 +26,7 @@ exports/
 docs/VERIFIKASI.md
 
 # --- Artefak reverse engineering (JANGAN PERNAH di-commit) --------------
-# Folder ini berisi APK Sepran dan hasil analisisnya. Aset, teks, dan
+# Folder ini berisi APK lama dan hasil analisisnya. Aset, teks, dan
 # ikon milik pihak lain.
 _apk/
 .rea/

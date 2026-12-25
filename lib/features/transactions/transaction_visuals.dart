@@ -10,8 +10,8 @@ import '../../domain/tx_kind.dart';
 /// tidak ada lagi dua oranye berbeda di aplikasi yang sama.
 ///
 /// SPEC T-12 menyebut kolom Pemasukan berwarna **hijau**. Itu warna *nominal*,
-/// bukan warna penanda jenis: Sepran memakai oranye untuk ikon dan hijau untuk
-/// angka. Keduanya dipakai sesuai perannya masing-masing.
+/// bukan warna penanda jenis: aplikasi lama memakai oranye untuk ikon dan hijau
+/// untuk angka. Keduanya dipakai sesuai perannya masing-masing.
 class TxColors {
   const TxColors._();
 
@@ -36,8 +36,8 @@ class TxColors {
 
   /// Warna nominal sebuah baris.
   ///
-  /// Mengikuti Sepran: positif hijau, negatif mengikuti warna teks (tanda minus
-  /// yang berbicara), netral abu-abu.
+  /// Mengikuti aplikasi lama: positif hijau, negatif mengikuti warna teks
+  /// (tanda minus yang berbicara), netral abu-abu.
   static Color? amountOf(TxKind kind) => switch (kind) {
     TxKind.income => positive,
     TxKind.expense => null,
@@ -56,7 +56,7 @@ class TxColors {
 /// Nominal sebuah baris seperti yang dibaca pengguna.
 ///
 /// Pengeluaran bertanda minus (SPEC T-11). Pemasukan dibiarkan tanpa tanda
-/// plus: Sepran tidak memakainya di daftar harian, hanya di rekap.
+/// plus: aplikasi lama tidak memakainya di daftar harian, hanya di rekap.
 String signedAmount(TxKind kind, int magnitude, String formatted) {
   return switch (kind) {
     TxKind.expense => '-$formatted',

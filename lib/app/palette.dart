@@ -7,13 +7,13 @@ import 'package:flutter/material.dart';
 /// ada yang `#FB8C00`, merah uang keluar ada `#D32F2F` dan `#E53935`. Berkas ini
 /// menyatukannya supaya tidak melenceng lagi.
 ///
-/// Aturannya mengikuti Sepran, dilihat langsung dari tangkapan layarnya:
+/// Aturannya mengikuti aplikasi lama, dilihat langsung dari tangkapan layarnya:
 ///
 /// - **oranye = uang masuk**, **merah = uang keluar**, **abu-abu = netral**
 ///   untuk *penanda jenis* pergerakan. SPEC T-16 dan H-2.
 /// - **hijau teduh = nominal positif** (Pemasukan, Menerima). SPEC T-12, H-1,
-///   dan H-3. Nilainya disalin dari layar Sepran, bukan dikira-kira.
-/// - **nominal negatif tidak dimerahi.** Di daftar Sepran, pengeluaran dan
+///   dan H-3. Nilainya disalin dari layar aplikasi lama, bukan dikira-kira.
+/// - **nominal negatif tidak dimerahi.** Di daftar aplikasi lama, pengeluaran dan
 ///   "Memberi" berwarna teks biasa; tanda minusnya yang berbicara. Merah hanya
 ///   dipakai pada tombol arah dan ikon jenis.
 /// - **warna aksen mengikuti tema** (biru, pink, ungu, gelap) dan dipakai untuk
@@ -34,7 +34,7 @@ class AppPalette {
 
   // --- Nominal. SPEC T-12, H-1, H-3 ---
 
-  /// Nominal positif: hijau teduh, sama dengan Sepran.
+  /// Nominal positif: hijau teduh, sama dengan aplikasi lama.
   static const Color positive = Color(0xFF4BA894);
 
   /// Sel ringkasan "sisa" di halaman detail hutang. SPEC H-14.

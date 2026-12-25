@@ -2,7 +2,7 @@ import 'package:excel/excel.dart';
 
 import '../../core/dates.dart';
 
-/// Satu baris hasil pembacaan berkas ekspor Sepran.
+/// Satu baris hasil pembacaan berkas ekspor aplikasi lama.
 class ImportedTransaction {
   const ImportedTransaction({
     required this.date,
@@ -25,7 +25,7 @@ class ImportedTransaction {
   final String? category;
   final String? note;
 
-  /// Nama rekening bila berkas memuatnya. Sepran menyebutnya "REKENING".
+  /// Nama rekening bila berkas memuatnya. Aplikasi lama menyebutnya "REKENING".
   final String? walletName;
 
   bool get isIncome => amount > 0;
@@ -66,13 +66,13 @@ class ImportPreview {
   }
 }
 
-/// Membaca berkas `.xlsx` ekspor Sepran. SPEC X-3.
+/// Membaca berkas `.xlsx` ekspor aplikasi lama. SPEC X-3.
 ///
 /// Enam kolom yang dikenali: TANGGAL, JUDUL, KATEGORI, PEMASUKAN, PENGELUARAN,
 /// KETERANGAN — ditambah REKENING bila ada. Kolom dicari lewat **namanya**,
 /// bukan urutannya, supaya berkas yang kolomnya bergeser tetap terbaca.
-class SepranWorkbookParser {
-  const SepranWorkbookParser();
+class LegacyWorkbookParser {
+  const LegacyWorkbookParser();
 
   static const Map<String, int> _monthNumbers = {
     'jan': 1,
@@ -137,7 +137,7 @@ class SepranWorkbookParser {
 
     throw const FormatException(
       'Berkas ini tidak punya kolom TANGGAL. Pastikan itu berkas Excel '
-      'hasil ekspor Sepran.',
+      'hasil ekspor aplikasi lama.',
     );
   }
 

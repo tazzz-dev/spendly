@@ -19,7 +19,6 @@ belum aktif pada build tersebut.
 | `debts` | ya | Catatan hutang piutang |
 | `budgets` | ya | Anggaran per periode |
 | `budget_categories` | ya | Daftar kategori yang dicakup satu anggaran |
-| `custom_reports` | ya | Rekap kustom tersimpan |
 | `transactions` | ya | Seluruh pergerakan uang |
 | `debt_entries` | ya | Entri pembayaran/penerimaan hutang |
 | `app_settings` | **tidak** | Tema, bahasa, dan pengingat adalah pilihan perangkat |

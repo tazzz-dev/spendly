@@ -78,7 +78,6 @@ class SettingsRepository {
     'DELETE FROM debts',
     'DELETE FROM budget_categories',
     'DELETE FROM budgets',
-    'DELETE FROM custom_reports',
     'DELETE FROM suggestions',
     'DELETE FROM wallets',
   ];

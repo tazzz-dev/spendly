@@ -2,16 +2,16 @@ import 'dart:convert';
 
 import '../../core/dates.dart';
 
-/// Jenis baris yang dikenal berkas JSON ekspor Sepran.
+/// Jenis baris yang dikenal berkas JSON ekspor aplikasi lama.
 ///
 /// Berkas menyebutnya `expense`, `income`, dan `transfer`. Nama sengaja tidak
 /// memakai [TxKind][]: `transfer` di berkas masih berupa satu baris dengan
 /// rekening tujuan, bukan dua baris seperti di basis data kita.
-enum SepranJsonKind { income, expense, transfer }
+enum LegacyJsonKind { income, expense, transfer }
 
-/// Satu baris transaksi dari berkas JSON Sepran.
-class SepranJsonTransaction {
-  const SepranJsonTransaction({
+/// Satu baris transaksi dari berkas JSON aplikasi lama.
+class LegacyJsonTransaction {
+  const LegacyJsonTransaction({
     required this.date,
     required this.kind,
     required this.amount,
@@ -28,7 +28,7 @@ class SepranJsonTransaction {
   /// Jam `HH:MM`, bila berkas memuatnya.
   final String? time;
 
-  final SepranJsonKind kind;
+  final LegacyJsonKind kind;
 
   /// **Bertanda**: pemasukan positif, pengeluaran negatif, pindah saldo
   /// positif (nominal yang dipindahkan).
@@ -48,14 +48,14 @@ class SepranJsonTransaction {
   /// Pindah saldo mengurangi rekening asal sebesar nominalnya. Rekening tujuan
   /// mendapat tambahan yang sama lewat [counterWallet].
   int get walletDelta => switch (kind) {
-    SepranJsonKind.income => amount,
-    SepranJsonKind.expense => -amount.abs(),
-    SepranJsonKind.transfer => -amount.abs(),
+    LegacyJsonKind.income => amount,
+    LegacyJsonKind.expense => -amount.abs(),
+    LegacyJsonKind.transfer => -amount.abs(),
   };
 
   /// Dampak baris ini pada saldo [counterWallet], nol untuk non-transfer.
   int get counterWalletDelta =>
-      kind == SepranJsonKind.transfer ? amount.abs() : 0;
+      kind == LegacyJsonKind.transfer ? amount.abs() : 0;
 }
 
 /// Ringkasan satu rekening yang disebut berkas.
@@ -63,8 +63,8 @@ class SepranJsonTransaction {
 /// [openingBalance] sudah dihitung, bukan dibaca: saldo target dikurangi
 /// seluruh mutasi rekening itu. Karena itu saldo akhir sesudah impor akan sama
 /// dengan [targetBalance].
-class SepranJsonWalletSummary {
-  const SepranJsonWalletSummary({
+class LegacyJsonWalletSummary {
+  const LegacyJsonWalletSummary({
     required this.name,
     required this.transactionCount,
     required this.netFlow,
@@ -93,19 +93,19 @@ class SepranJsonWalletSummary {
   bool get hasTarget => targetBalance != null;
 }
 
-/// Hasil membaca satu berkas JSON Sepran.
-class SepranJsonPreview {
-  const SepranJsonPreview({
+/// Hasil membaca satu berkas JSON aplikasi lama.
+class LegacyJsonPreview {
+  const LegacyJsonPreview({
     required this.rows,
     required this.wallets,
     required this.skipped,
     required this.skippedBalances,
   });
 
-  final List<SepranJsonTransaction> rows;
+  final List<LegacyJsonTransaction> rows;
 
   /// Rekening unik, urut seperti di `wallet_balances` lalu transaksi.
-  final List<SepranJsonWalletSummary> wallets;
+  final List<LegacyJsonWalletSummary> wallets;
 
   /// Baris transaksi yang dilewati karena tidak valid.
   final int skipped;
@@ -114,15 +114,15 @@ class SepranJsonPreview {
   final int skippedBalances;
 
   int get income => rows
-      .where((row) => row.kind == SepranJsonKind.income)
+      .where((row) => row.kind == LegacyJsonKind.income)
       .fold<int>(0, (sum, row) => sum + row.amount);
 
   int get expense => rows
-      .where((row) => row.kind == SepranJsonKind.expense)
+      .where((row) => row.kind == LegacyJsonKind.expense)
       .fold<int>(0, (sum, row) => sum + row.amount.abs());
 
   int get transferCount =>
-      rows.where((row) => row.kind == SepranJsonKind.transfer).length;
+      rows.where((row) => row.kind == LegacyJsonKind.transfer).length;
 
   /// Tanggal paling awal, atau null bila tidak ada baris.
   String? get firstDate {
@@ -144,7 +144,7 @@ class SepranJsonPreview {
       wallets.map((wallet) => wallet.name).toList(growable: false);
 }
 
-/// Membaca berkas JSON ekspor Sepran dari HP.
+/// Membaca berkas JSON ekspor aplikasi lama dari HP.
 ///
 /// Formatnya berbeda dari `.xlsx`: selain transaksi, berkas memuat saldo akhir
 /// tiap rekening. Saldo itulah yang dipakai untuk menghitung saldo awal, supaya
@@ -154,13 +154,13 @@ class SepranJsonPreview {
 /// (SPEC X-9). Nama rekening dibandingkan tanpa memandang besar-kecil huruf,
 /// karena nama rekening di aplikasi ini juga unik tanpa memandang besar-kecil
 /// huruf (SPEC G-9).
-class SepranJsonParser {
-  const SepranJsonParser();
+class LegacyJsonParser {
+  const LegacyJsonParser();
 
   static final RegExp _datePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
   static final RegExp _timePattern = RegExp(r'^(\d{1,2}):(\d{2})$');
 
-  SepranJsonPreview parse(String source) {
+  LegacyJsonPreview parse(String source) {
     final Object? decoded;
     try {
       decoded = jsonDecode(source);
@@ -222,7 +222,7 @@ class SepranJsonParser {
       targets[key] = target;
     }
 
-    final rows = <SepranJsonTransaction>[];
+    final rows = <LegacyJsonTransaction>[];
     var skipped = 0;
 
     for (final raw in transactions) {
@@ -247,7 +247,7 @@ class SepranJsonParser {
       }
 
       String? counterWallet;
-      if (kind == SepranJsonKind.transfer) {
+      if (kind == LegacyJsonKind.transfer) {
         final rawCounter = raw['counter_wallet'];
         final counter = rawCounter is String ? rawCounter.trim() : '';
         if (counter.isEmpty || counter.toLowerCase() == wallet.toLowerCase()) {
@@ -258,14 +258,14 @@ class SepranJsonParser {
       }
 
       rows.add(
-        SepranJsonTransaction(
+        LegacyJsonTransaction(
           date: date,
           time: _time(raw['time']),
           kind: kind,
           // Tanda dinormalisasi: pengeluaran selalu negatif, pemasukan dan
           // pindah saldo selalu positif. Berkas yang tandanya keliru tidak
           // boleh merusak saldo.
-          amount: kind == SepranJsonKind.expense ? -amount.abs() : amount.abs(),
+          amount: kind == LegacyJsonKind.expense ? -amount.abs() : amount.abs(),
           title: _text(raw['title']),
           category: _text(raw['category']),
           wallet: remember(wallet),
@@ -300,7 +300,7 @@ class SepranJsonParser {
 
     final wallets = [
       for (final name in ordered)
-        SepranJsonWalletSummary(
+        LegacyJsonWalletSummary(
           name: name,
           targetBalance: targets[name.toLowerCase()],
           openingBalance: targets[name.toLowerCase()] == null
@@ -311,7 +311,7 @@ class SepranJsonParser {
         ),
     ];
 
-    return SepranJsonPreview(
+    return LegacyJsonPreview(
       rows: rows,
       wallets: wallets,
       skipped: skipped,
@@ -319,12 +319,12 @@ class SepranJsonParser {
     );
   }
 
-  static SepranJsonKind? _kind(Object? value) {
+  static LegacyJsonKind? _kind(Object? value) {
     if (value is! String) return null;
     return switch (value.trim().toLowerCase()) {
-      'income' || 'pemasukan' => SepranJsonKind.income,
-      'expense' || 'pengeluaran' => SepranJsonKind.expense,
-      'transfer' || 'pindah saldo' => SepranJsonKind.transfer,
+      'income' || 'pemasukan' => LegacyJsonKind.income,
+      'expense' || 'pengeluaran' => LegacyJsonKind.expense,
+      'transfer' || 'pindah saldo' => LegacyJsonKind.transfer,
       _ => null,
     };
   }
