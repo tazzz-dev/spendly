@@ -189,7 +189,7 @@ Tiga pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
 | Rekap | Realtime, Bulanan, Custom, rincian, tren aset, pengaturan rekap |
 | Anggaran | Daftar anggaran per kategori, form tambah/ubah, progres dan sisa |
 | Notifikasi | Inbox draft, konfirmasi draft, pengaturan akses & pemetaan rekening |
-| Pengaturan | Pengaturan utama, tema, bahasa, pengingat, backup & restore, hubungi, tentang, Notifikasi Otomatis, Sinkronisasi & Akun |
+| Pengaturan | Pengaturan utama: tampilkan angka desimal, impor dari aplikasi lama, Notifikasi Otomatis, hapus semua data, pengingat, tema, bahasa; Sinkronisasi & Akun hanya bila build dikonfigurasi |
 
 ## 5. Lisensi pustaka
 

@@ -86,7 +86,8 @@ flutter run -d <serial-hp> `
 Build tanpa dua `--dart-define` itu tetap sah dan tetap bisa dipakai; halaman
 Sinkronisasi akan berbunyi "Belum aktif di build ini".
 
-Halaman Sinkronisasi dibuka dari **Pengaturan › Sinkronisasi & Akun**. Di sana
+Halaman Sinkronisasi dibuka dari **Pengaturan › Sinkronisasi & Akun**. Menu itu
+hanya tampil bila build membawa `SUPABASE_URL` dan `SUPABASE_ANON_KEY`. Di sana
 pengguna bisa masuk dengan Google, menekan **Sinkronkan sekarang**, melihat
 waktu sinkronisasi terakhir, dan keluar. Keluar **tidak** menghapus data lokal.
 

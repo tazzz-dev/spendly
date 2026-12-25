@@ -13,24 +13,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsTitle => 'ตั้งค่า';
 
   @override
-  String get settingsRestorePurchase => 'กู้คืนการซื้อก่อนหน้า';
-
-  @override
-  String get settingsRemoveAds => 'ลบโฆษณา';
-
-  @override
-  String get settingsUnavailable => 'ฟีเจอร์นี้ยังไม่มีในเวอร์ชันนี้';
-
-  @override
   String get settingsShowDecimals => 'แสดงทศนิยม';
 
   @override
   String settingsShowDecimalsExample(String amount) {
     return 'ตัวอย่าง: $amount';
   }
-
-  @override
-  String get settingsBackupRestore => 'สำรองและกู้คืนข้อมูล';
 
   @override
   String get settingsDeleteAll => 'ลบข้อมูลทั้งหมด';

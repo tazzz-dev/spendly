@@ -13,24 +13,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsTitle => 'Setting';
 
   @override
-  String get settingsRestorePurchase => 'Pulihkan Pembayaran Sebelumnya';
-
-  @override
-  String get settingsRemoveAds => 'Hapus Iklan';
-
-  @override
-  String get settingsUnavailable => 'Fitur ini belum tersedia di versi ini';
-
-  @override
   String get settingsShowDecimals => 'Tampilkan Angka Desimal';
 
   @override
   String settingsShowDecimalsExample(String amount) {
     return 'Contoh: $amount';
   }
-
-  @override
-  String get settingsBackupRestore => 'Backup dan Restore Data';
 
   @override
   String get settingsDeleteAll => 'Hapus Semua Data';

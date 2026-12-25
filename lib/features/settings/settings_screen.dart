@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../data/providers.dart';
+import '../../data/sync/sync_config.dart';
 import '../../domain/app_preferences.dart';
 import '../../domain/theme_choice.dart';
 import '../../l10n/app_localizations.dart';
@@ -14,16 +15,12 @@ import '../transactions/legacy_json_import_screen.dart';
 import 'reminder_scheduler.dart';
 import 'settings_localizations.dart';
 
-/// Halaman Pengaturan. SPEC §5.12 dan ST-1: delapan butir aplikasi lama,
-/// ditambah satu butir **Impor dari aplikasi lama** (SPEC X-6) yang tidak
-/// ada di aplikasi lama.
+/// Halaman Pengaturan. SPEC §5.12 dan ST-1: menu yang tampil hanya yang
+/// sudah bisa dipakai di versi ini, ditambah **Impor dari aplikasi lama**
+/// (SPEC X-6).
 ///
 /// Halaman ini dibuka lewat ikon gerigi di kiri atas tiap tab, karena itu ia
 /// membawa `Scaffold` sendiri.
-///
-/// Butir yang modul di belakangnya belum dibangun (pembelian, backup) tetap
-/// tampil di daftar supaya urutan layar sesuai aplikasi lama; menekannya hanya
-/// memberitahu bahwa fiturnya belum hadir. Lihat SPEC O-9 dan B-9.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -164,21 +161,6 @@ class _SettingsListState extends ConsumerState<_SettingsList> {
 
     return ListView(
       children: [
-        ListTile(
-          // SPEC O-7. Aktif setelah modul pembelian dibangun.
-          leading: const Icon(Icons.restore),
-          title: Text(l10n.settingsRestorePurchase),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _notAvailableYet(context),
-        ),
-        ListTile(
-          // SPEC O-5. Aktif setelah modul iklan dan Pro dibangun (SPEC O-9:
-          // keduanya dilewati di versi pertama).
-          leading: const Icon(Icons.block),
-          title: Text(l10n.settingsRemoveAds),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _notAvailableYet(context),
-        ),
         SwitchListTile(
           // SPEC ST-3 dan G-2: sakelar, aktif secara bawaan.
           secondary: const Icon(Icons.calculate_outlined),
@@ -187,13 +169,6 @@ class _SettingsListState extends ConsumerState<_SettingsList> {
           value: prefs.showDecimals,
           onChanged: (value) =>
               ref.read(settingsProvider.notifier).setShowDecimals(value),
-        ),
-        ListTile(
-          // SPEC B-9: backup pertama kita nanti lokal ke berkas.
-          leading: const Icon(Icons.backup_outlined),
-          title: Text(l10n.settingsBackupRestore),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _notAvailableYet(context),
         ),
         ListTile(
           // SPEC X-6 dan X-12. Menyalin data aplikasi lama sekali jalan — bukan
@@ -207,16 +182,19 @@ class _SettingsListState extends ConsumerState<_SettingsList> {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _pickImportSource(context),
         ),
-        ListTile(
-          key: const Key('open_sync_settings'),
-          leading: const Icon(Icons.cloud_sync_outlined),
-          title: const Text('Sinkronisasi & Akun'),
-          subtitle: const Text('Opsional: cadangkan ke cloud dan buka di web'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(
-            context,
-          ).push<void>(MaterialPageRoute(builder: (_) => const SyncScreen())),
-        ),
+        if (SyncConfig.isConfigured)
+          ListTile(
+            key: const Key('open_sync_settings'),
+            leading: const Icon(Icons.cloud_sync_outlined),
+            title: const Text('Sinkronisasi & Akun'),
+            subtitle: const Text(
+              'Opsional: cadangkan ke cloud dan buka di web',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(
+              context,
+            ).push<void>(MaterialPageRoute(builder: (_) => const SyncScreen())),
+          ),
         ListTile(
           // Auto-Capture Notifikasi: izin akses Android dan pemetaan rekening.
           leading: const Icon(Icons.notifications_active_outlined),
@@ -286,13 +264,6 @@ String _themeLabel(AppLocalizations l10n, AppTheme theme) => switch (theme) {
   AppTheme.purple => l10n.themePurple,
   AppTheme.dark => l10n.themeDark,
 };
-
-/// Catatan bahwa modul di belakangnya belum dibangun.
-void _notAvailableYet(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AppLocalizations.of(context).settingsUnavailable)),
-  );
-}
 
 /// SPEC ST-6: memilih jam pengingat ("Kapan").
 Future<void> _pickReminderTime(BuildContext context, WidgetRef ref) async {

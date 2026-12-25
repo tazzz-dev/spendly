@@ -362,20 +362,20 @@ Aturan impor (X-7 dan X-12):
 
 ### 5.12 Pengaturan
 
-**Isi menu Setting, persis seperti terlihat di layar. Hanya delapan butir:**
+**Isi menu Setting di versi ini. Butir yang belum bisa dipakai tidak ditampilkan:**
 
-1. Pulihkan Pembayaran Sebelumnya
-2. Hapus Iklan
-3. Tampilkan Angka Desimal — sakelar, dengan contoh format `10.000,00`
-4. Backup dan Restore Data
-5. Hapus Semua Data
-6. Pengingat
-7. Warna Tema
-8. Bahasa/Language
+1. Tampilkan Angka Desimal — sakelar, dengan contoh format `10.000,00`
+2. Impor dari aplikasi lama
+3. Notifikasi Otomatis
+4. Hapus Semua Data
+5. Pengingat
+6. Warna Tema
+7. Bahasa/Language
+8. Sinkronisasi & Akun — hanya tampil bila build membawa kredensial Supabase (§5.16)
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
-| ST-1 | Menu Setting berisi **tepat delapan butir** di atas, tidak lebih. | `[x]` |
+| ST-1 | Menu Setting hanya menampilkan butir yang sudah bisa dipakai. **Pulihkan Pembayaran Sebelumnya**, **Hapus Iklan**, dan **Backup dan Restore Data** belum tersedia sehingga tidak ditampilkan. | `[★]` |
 | ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Fitur ini belum dirilis ke antarmuka aplikasi lama. | `[x]` |
 | ST-3 | **Tampilkan Angka Desimal** berupa sakelar dan **aktif secara bawaan**. Format angka: ribuan dipisah **titik**, desimal dipisah **koma**, dua angka di belakang koma. | `[x]` |
 | ST-4 | **Warna Tema**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih juga saat pertama membuka aplikasi. | `[x]` |
@@ -385,7 +385,7 @@ Aturan impor (X-7 dan X-12):
 | ST-8 | Tidak ada pengaturan awal minggu, format tanggal, atau mata uang utama. | `[x]` |
 | ST-9 | **Kita tetap sediakan PIN** meski aplikasi lama tidak punya. Mengunci aplikasi keuangan adalah kebutuhan nyata, dan ongkosnya murah. | `[★]` |
 | ST-10 | Menu Pengaturan dibuka lewat **ikon roda gigi di kiri atas header**, bukan tab bawah. Tab bawah: Transaksi, Rekening, Rekap, Hutang, **Anggaran**. | `[★]` |
-| ST-11 | Selain delapan butir aplikasi lama, halaman Pengaturan memuat tambahan kita: **Sinkronisasi & Akun** (§5.16), **Notifikasi Otomatis** (§5.14), dan impor dari aplikasi lama. Tambahan diletakkan terpisah agar paritas tetap mudah diperiksa. | `[★]` |
+| ST-11 | **Sinkronisasi & Akun** (§5.16) hanya tampil di Pengaturan bila build membawa kredensial Supabase; pada build tanpa kredensial menu itu tidak ditampilkan. | `[★]` |
 
 ### 5.13 Onboarding, Iklan, dan Versi Pro
 

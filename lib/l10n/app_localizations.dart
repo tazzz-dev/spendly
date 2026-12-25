@@ -106,24 +106,6 @@ abstract class AppLocalizations {
   /// **'Setting'**
   String get settingsTitle;
 
-  /// No description provided for @settingsRestorePurchase.
-  ///
-  /// In id, this message translates to:
-  /// **'Pulihkan Pembayaran Sebelumnya'**
-  String get settingsRestorePurchase;
-
-  /// No description provided for @settingsRemoveAds.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus Iklan'**
-  String get settingsRemoveAds;
-
-  /// No description provided for @settingsUnavailable.
-  ///
-  /// In id, this message translates to:
-  /// **'Fitur ini belum tersedia di versi ini'**
-  String get settingsUnavailable;
-
   /// No description provided for @settingsShowDecimals.
   ///
   /// In id, this message translates to:
@@ -135,12 +117,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Contoh: {amount}'**
   String settingsShowDecimalsExample(String amount);
-
-  /// No description provided for @settingsBackupRestore.
-  ///
-  /// In id, this message translates to:
-  /// **'Backup dan Restore Data'**
-  String get settingsBackupRestore;
 
   /// No description provided for @settingsDeleteAll.
   ///

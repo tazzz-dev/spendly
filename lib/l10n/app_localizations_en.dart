@@ -13,25 +13,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsRestorePurchase => 'Restore Previous Purchase';
-
-  @override
-  String get settingsRemoveAds => 'Remove Ads';
-
-  @override
-  String get settingsUnavailable =>
-      'This feature is not available in this version';
-
-  @override
   String get settingsShowDecimals => 'Show Decimal Numbers';
 
   @override
   String settingsShowDecimalsExample(String amount) {
     return 'Example: $amount';
   }
-
-  @override
-  String get settingsBackupRestore => 'Backup and Restore Data';
 
   @override
   String get settingsDeleteAll => 'Delete All Data';

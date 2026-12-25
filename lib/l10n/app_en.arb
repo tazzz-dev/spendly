@@ -1,12 +1,8 @@
 {
   "@@locale": "en",
   "settingsTitle": "Settings",
-  "settingsRestorePurchase": "Restore Previous Purchase",
-  "settingsRemoveAds": "Remove Ads",
-  "settingsUnavailable": "This feature is not available in this version",
   "settingsShowDecimals": "Show Decimal Numbers",
   "settingsShowDecimalsExample": "Example: {amount}",
-  "settingsBackupRestore": "Backup and Restore Data",
   "settingsDeleteAll": "Delete All Data",
   "settingsDeleteAllBody": "All transactions, accounts, debts, suggestions, and budgets will be cleared. Settings are kept. This action cannot be undone.",
   "settingsDeleteAllDone": "All data has been deleted",
