@@ -69,7 +69,6 @@ class SyncService {
     'debts' => _db.debts,
     'budgets' => _db.budgets,
     'budget_categories' => _db.budgetCategories,
-    'custom_reports' => _db.customReports,
     'transactions' => _db.transactions,
     'debt_entries' => _db.debtEntries,
     _ => throw ArgumentError('Tabel tidak dikenal: $name'),

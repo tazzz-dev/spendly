@@ -1,8 +1,8 @@
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pencatatan_keuangan/features/transactions/sepran_import.dart';
+import 'package:pencatatan_keuangan/features/transactions/legacy_import.dart';
 
-/// Membentuk berkas `.xlsx` di memori, seperti berkas ekspor Sepran.
+/// Membentuk berkas `.xlsx` di memori, seperti berkas ekspor aplikasi lama.
 List<int> xlsx(List<List<CellValue?>> rows, {String sheet = 'Transaksi'}) {
   final excel = Excel.createExcel();
   excel.rename('Sheet1', sheet);
@@ -35,9 +35,9 @@ String? cellText(Data? cell) {
 }
 
 void main() {
-  const parser = SepranWorkbookParser();
+  const parser = LegacyWorkbookParser();
 
-  test('membaca kolom Sepran menjadi nominal bertanda', () {
+  test('membaca kolom aplikasi lama menjadi nominal bertanda', () {
     final preview = parser.parse(
       xlsx([
         header(),

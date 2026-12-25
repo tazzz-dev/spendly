@@ -59,6 +59,7 @@ create table if not exists public.debts (
 create table if not exists public.budgets (
   id text primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title text not null default '',
   category text not null,
   period text not null,
   amount bigint not null,
@@ -70,6 +71,11 @@ create table if not exists public.budgets (
   updated_at bigint not null
 );
 
+-- Migrasi v5 untuk project yang sudah punya tabel budgets: jalankan sekali di
+-- SQL editor Supabase sebelum sinkronisasi pertama yang mengirim `title`.
+alter table public.budgets
+  add column if not exists title text not null default '';
+
 create table if not exists public.budget_categories (
   id text primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -80,16 +86,9 @@ create table if not exists public.budget_categories (
   updated_at bigint not null
 );
 
-create table if not exists public.custom_reports (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  name text not null,
-  start_date text not null,
-  end_date text not null,
-  deleted_at bigint,
-  created_at bigint not null,
-  updated_at bigint not null
-);
+-- Migrasi v6: rekap kustom tersimpan dibuang; tab Custom kini memakai
+-- app_settings. Jalankan sekali di project yang sudah punya tabelnya.
+drop table if exists public.custom_reports;
 
 create table if not exists public.transactions (
   id text primary key,
@@ -130,7 +129,6 @@ create index if not exists idx_debts_user_updated on public.debts (user_id, upda
 create index if not exists idx_budgets_user_updated on public.budgets (user_id, updated_at);
 create index if not exists idx_budget_categories_user_updated on public.budget_categories (user_id, updated_at);
 create index if not exists idx_budget_categories_budget on public.budget_categories (budget_id);
-create index if not exists idx_custom_reports_user_updated on public.custom_reports (user_id, updated_at);
 create index if not exists idx_transactions_user_updated on public.transactions (user_id, updated_at);
 create index if not exists idx_debt_entries_user_updated on public.debt_entries (user_id, updated_at);
 
@@ -141,7 +139,7 @@ declare
   tbl text;
 begin
   foreach tbl in array array[
-    'wallets', 'debts', 'budgets', 'budget_categories', 'custom_reports', 'transactions', 'debt_entries'
+    'wallets', 'debts', 'budgets', 'budget_categories', 'transactions', 'debt_entries'
   ]
   loop
     execute format('alter table public.%I enable row level security', tbl);
@@ -180,7 +178,6 @@ grant select, insert, update, delete on
   public.debts,
   public.budgets,
   public.budget_categories,
-  public.custom_reports,
   public.transactions,
   public.debt_entries
 to authenticated;

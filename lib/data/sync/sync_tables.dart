@@ -77,6 +77,7 @@ const List<SyncTable> syncTables = [
     'budgets',
     columns: [
       'id',
+      'title',
       'category',
       'period',
       'amount',
@@ -94,18 +95,6 @@ const List<SyncTable> syncTables = [
       'id',
       'budget_id',
       'category',
-      'deleted_at',
-      'created_at',
-      'updated_at',
-    ],
-  ),
-  SyncTable(
-    'custom_reports',
-    columns: [
-      'id',
-      'name',
-      'start_date',
-      'end_date',
       'deleted_at',
       'created_at',
       'updated_at',

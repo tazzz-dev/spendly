@@ -254,7 +254,7 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    // SPEC S-2, pesan Sepran apa adanya.
+    // SPEC S-2, pesan aplikasi lama apa adanya.
     final message = TransactionRules.validateTransfer(
       amount: amount,
       fromWalletId: from,

@@ -8,7 +8,6 @@ import '../domain/notification_draft.dart';
 import '../domain/report_breakdown.dart';
 import '../domain/report_range.dart';
 import '../domain/report_rules.dart';
-import '../domain/saved_report.dart';
 import '../domain/transaction_entry.dart';
 import '../domain/tx_kind.dart';
 import '../domain/tx_suggestion.dart';
@@ -147,27 +146,37 @@ final historyTransactionsProvider =
           .watchAll(limit: query.limit, search: query.search),
     );
 
-/// Kunci daftar saran: jenis data (`title`/`category`) dan jenis transaksi.
+/// Kunci daftar saran: jenis data (`title`/`category`), jenis transaksi, dan
+/// teks yang sedang diketik.
 class SuggestionQuery {
-  const SuggestionQuery({required this.type, required this.kind});
+  const SuggestionQuery({required this.type, required this.kind, this.query = ''});
 
   final String type;
   final TxKind kind;
+  final String query;
 
   @override
   bool operator ==(Object other) =>
-      other is SuggestionQuery && other.type == type && other.kind == kind;
+      other is SuggestionQuery &&
+      other.type == type &&
+      other.kind == kind &&
+      other.query == query;
 
   @override
-  int get hashCode => Object.hash(type, kind);
+  int get hashCode => Object.hash(type, kind, query);
 }
 
 /// Saran judul atau kategori untuk satu jenis transaksi. SPEC C-3.
-final suggestionsProvider =
-    StreamProvider.family<List<TxSuggestion>, SuggestionQuery>(
-      (ref, query) => ref
-          .watch(transactionRepositoryProvider)
-          .watchSuggestions(type: query.type, kind: query.kind),
+///
+/// [SuggestionQuery.query] diteruskan ke repository supaya penyaringan
+/// terjadi di SQL, sebelum batas jumlah saran dipotong.
+final suggestionsProvider = StreamProvider.autoDispose
+    .family<List<TxSuggestion>, SuggestionQuery>(
+      (ref, query) => ref.watch(transactionRepositoryProvider).watchSuggestions(
+        type: query.type,
+        kind: query.kind,
+        query: query.query,
+      ),
     );
 
 // ---------------------------------------------------------------- Anggaran
@@ -190,6 +199,13 @@ final budgetCategoryOptionsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(budgetRepositoryProvider).watchCategoryOptions(),
 );
 
+/// Riwayat pengeluaran sebuah anggaran, lintas periode.
+final budgetExpenseHistoryProvider = StreamProvider.autoDispose
+    .family<List<BudgetLine>, String>(
+      (ref, budgetId) =>
+          ref.watch(budgetRepositoryProvider).watchExpenseHistory(budgetId),
+    );
+
 // ------------------------------------------------------------------ Rekap
 
 /// Gerbang tunggal ke seluruh pembacaan rekap. SPEC §5.8.
@@ -210,11 +226,6 @@ final reportConfigProvider = StreamProvider<ReportConfig>(
 /// Total mutasi per hari. Sumber tunggal seluruh angka rekap.
 final dailyTotalsProvider = StreamProvider<List<DailyTotals>>(
   (ref) => ref.watch(reportRepositoryProvider).watchDailyTotals(),
-);
-
-/// Rekap kustom tersimpan. SPEC L-8.
-final customReportsProvider = StreamProvider<List<SavedReport>>(
-  (ref) => ref.watch(reportRepositoryProvider).watchCustomReports(),
 );
 
 /// Baris pemasukan dan pengeluaran satu rentang, untuk rincian per kategori

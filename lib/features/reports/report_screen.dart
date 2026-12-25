@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/pagination_footer.dart';
+import '../../app/palette.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../data/providers.dart';
@@ -8,16 +10,18 @@ import '../../domain/daily_totals.dart';
 import '../../domain/report_range.dart';
 import '../../domain/report_rules.dart';
 import '../../domain/report_summary.dart';
-import '../../domain/saved_report.dart';
+import '../../domain/report_window.dart';
 import '../notifications/notification_inbox_button.dart';
 import '../settings/settings_button.dart';
 import 'asset_trend_screen.dart';
-import 'custom_report_form_screen.dart';
 import 'report_config_screen.dart';
 import 'report_detail_screen.dart';
 import 'report_summary_card.dart';
+import 'window_report_screen.dart';
+import 'window_settings_sheet.dart';
 
-/// Halaman Rekap: tiga tab — Realtime, Bulanan, Custom. SPEC §5.8 dan L-14.
+/// Halaman Rekap: tiga tab — Realtime, Bulanan, Custom.
+/// SPEC §5.8, L-8, L-14, dan L-19.
 ///
 /// Layar ini membawa bilah judulnya sendiri, karena ikon gerigi (SPEC L-14)
 /// harus berada di baris aksi bilah itu. Kerangka lima tab karena itu tidak
@@ -81,7 +85,7 @@ class ReportScreen extends ConsumerWidget {
 
 /// Pemilih **Realtime / Bulanan / Custom**.
 ///
-/// Sepran menaruhnya **di bawah** bilah biru, bukan di dalamnya: bingkai biru
+/// Aplikasi lama menaruhnya **di bawah** bilah biru, bukan di dalamnya: bingkai biru
 /// tipis di atas latar halaman, pilihan aktif terisi biru penuh dengan teks
 /// putih. Kalau ditaruh di dalam bilah (seperti `TabBar` bawaan), pilihan aktif
 /// menjadi biru di atas biru dan tulisannya lenyap. SPEC L-14.
@@ -162,7 +166,8 @@ ReportSummary _summaryFor(
 
 /// Tab **Realtime**: siklus yang sedang berjalan, lengkap dengan tiga saldo.
 ///
-/// SPEC L-1c menandai isi tab ini sebagai `[?]` — Sepran belum pernah terekam.
+/// SPEC L-1c menandai isi tab ini sebagai `[?]` — aplikasi lama belum pernah
+/// terekam.
 /// Susunan kita: kartu lima baris ditambah Saldo Awal, Saldo Akhir, dan Sisa
 /// Saldo, karena kata "Realtime" paling masuk akal berarti "posisi sekarang".
 class _RealtimeTab extends ConsumerWidget {
@@ -288,106 +293,263 @@ class _MonthlyTab extends ConsumerWidget {
   }
 }
 
-/// Tab **Custom**: rekap kustom tersimpan. SPEC L-8.
-class _CustomTab extends ConsumerWidget {
+/// Tab **Custom**: perbandingan dana vs pengeluaran per siklus. SPEC L-8.
+///
+/// Kedua jendela diatur pengguna (hari mulai/selesai untuk pemasukan dan
+/// pengeluaran). Siklus mengikuti jendela pengeluaran; dana diambil dari
+/// jendela pemasukan yang selesai paling akhir sebelum siklus itu berakhir.
+class _CustomTab extends ConsumerStatefulWidget {
   const _CustomTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reports = ref.watch(customReportsProvider);
+  ConsumerState<_CustomTab> createState() => _CustomTabState();
+}
+
+class _CustomTabState extends ConsumerState<_CustomTab> {
+  /// Halaman berjalan, 0-based. Dibatasi ulang setiap kali isi berubah.
+  int _page = 0;
+
+  void _go(int delta, int pageCount) {
+    final next = (_page + delta).clamp(0, pageCount - 1);
+    if (next != _page) setState(() => _page = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totals = ref.watch(dailyTotalsProvider);
+    final money = ref.watch(moneyFormatProvider);
+    final config =
+        ref.watch(reportConfigProvider).value ?? const ReportConfig();
+    final income = WeekdayWindow(
+      start: config.incomeStart,
+      end: config.incomeEnd,
+    );
+    final expense = WeekdayWindow(
+      start: config.expenseStart,
+      end: config.expenseEnd,
+    );
 
     return Scaffold(
-      body: reports.when(
+      body: totals.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _ErrorText(error),
-        data: (list) => list.isEmpty
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Belum ada rekap kustom tersimpan'),
-                ),
-              )
-            : ListView(
-                children: [
-                  for (final report in list) _CustomReportTile(report: report),
-                  const SizedBox(height: 88),
-                ],
+        data: (days) {
+          final today = AppDate.today();
+          final earliest = days.isEmpty ? today : days.first.date;
+          final cycles = recentExpenseCycles(
+            earliest: earliest,
+            latest: today,
+            window: expense,
+          );
+          final reports = <WindowReport>[
+            for (final cycle in cycles)
+              windowReportOf(
+                days,
+                income: income,
+                expense: expense,
+                dateKey: cycle.start,
               ),
+          ];
+
+          // Siklus tanpa catatan dilewati, kecuali siklus berjalan supaya
+          // pengguna tetap melihat posisi saat ini.
+          final visible = <WindowReport>[
+            for (var index = 0; index < reports.length; index++)
+              if (index == 0 || !reports[index].isEmpty) reports[index],
+          ];
+
+          final pageSize = config.pageSize;
+          final pageCount = visible.isEmpty
+              ? 1
+              : (visible.length / pageSize).ceil();
+          final page = _page.clamp(0, pageCount - 1);
+          final start = page * pageSize;
+          final slice = visible.skip(start).take(pageSize).toList();
+
+          return GestureDetector(
+            key: const Key('custom_page_swipe'),
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              // Sesuai permintaan: geser ke kanan = halaman berikutnya,
+              // ke kiri = halaman sebelumnya.
+              if (velocity > 200) {
+                _go(1, pageCount);
+              } else if (velocity < -200) {
+                _go(-1, pageCount);
+              }
+            },
+            child: ListView(
+              children: [
+                for (var index = 0; index < slice.length; index++)
+                  _CycleCard(
+                    report: slice[index],
+                    previous: start + index + 1 < visible.length
+                        ? visible[start + index + 1]
+                        : null,
+                    money: money,
+                    running:
+                        slice[index].expense.start.compareTo(today) <= 0 &&
+                        AppDate.shift(
+                              slice[index].expense.start,
+                              6,
+                            ).compareTo(today) >=
+                            0,
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => WindowReportScreen(
+                          dateKey: slice[index].expense.start,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (pageCount > 1)
+                  PaginationFooter(
+                    page: page + 1,
+                    pageCount: pageCount,
+                    onPrevious: () => _go(-1, pageCount),
+                    onNext: () => _go(1, pageCount),
+                  ),
+                const SizedBox(height: 96),
+              ],
+            ),
+          );
+        },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openCustomReportForm(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Rekap Baru'),
-        // Tema memberi seluruh FAB bentuk lingkaran (Sepran). Tombol memanjang
-        // ini perlu bentuk kapsul sendiri, kalau tidak tulisannya terpotong.
-        shape: const StadiumBorder(),
+      floatingActionButton: FloatingActionButton(
+        key: const Key('custom_window_settings'),
+        tooltip: 'Atur jendela',
+        onPressed: () => openWindowSettings(context),
+        child: const Icon(Icons.tune),
       ),
     );
   }
 }
 
-class _CustomReportTile extends ConsumerWidget {
-  const _CustomReportTile({required this.report});
+/// Kartu satu siklus: dana, pengeluaran, dan selisihnya.
+class _CycleCard extends StatelessWidget {
+  const _CycleCard({
+    required this.report,
+    required this.previous,
+    required this.money,
+    required this.running,
+    required this.onTap,
+  });
 
-  final SavedReport report;
+  final WindowReport report;
+  final WindowReport? previous;
+  final MoneyFormat money;
+  final bool running;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final difference = report.difference;
+    final differenceColor = difference < 0
+        ? theme.colorScheme.error
+        : AppPalette.positive;
+    final delta = previous == null || previous!.isEmpty
+        ? null
+        : difference - previous!.difference;
 
-    return ListTile(
-      leading: const Icon(Icons.bookmark_outline),
-      title: Text(report.name),
-      subtitle: Text(report.range.label),
-      trailing: PopupMenuButton<String>(
-        onSelected: (value) async {
-          switch (value) {
-            case 'edit':
-              await openCustomReportForm(context, initial: report);
-            case 'delete':
-              await _confirmDelete(context, ref, report);
-          }
-        },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'edit', child: Text('Ubah')),
-          PopupMenuItem(value: 'delete', child: Text('Hapus')),
-        ],
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: Key('custom_cycle_${report.expense.start}'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      report.expense.compactLabel,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                  if (running)
+                    Text(
+                      'berjalan',
+                      key: const Key('custom_cycle_running'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right, size: 20),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _CycleRow(
+                label: 'Dana',
+                value: '+${money.rupiah(report.incomeTotal)}',
+                color: AppPalette.positive,
+              ),
+              const SizedBox(height: 4),
+              _CycleRow(
+                label: 'Pengeluaran',
+                value: money.rupiah(report.expenseTotal),
+              ),
+              const SizedBox(height: 4),
+              _CycleRow(
+                label: 'Selisih',
+                value:
+                    '${difference < 0 ? '-' : '+'}'
+                    '${money.rupiah(difference.abs())}',
+                color: differenceColor,
+                bold: true,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Dana ${report.income.compactLabel} · '
+                'Pengeluaran ${report.expense.compactLabel}',
+                style: theme.textTheme.bodySmall,
+              ),
+              if (delta != null)
+                Text(
+                  'vs siklus lalu: '
+                  '${delta < 0 ? '-' : '+'}${money.plain(delta.abs())}',
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
+          ),
+        ),
       ),
-      onTap: () => _openDetail(context, report.range, report.name),
-      // Judul yang panjang dipangkas agar tata letak tidak rusak.
-      titleTextStyle: theme.textTheme.titleMedium,
     );
   }
+}
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    SavedReport report,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Hapus ${report.name}?'),
-        content: const Text(
-          'Rekap kustom ini akan dihapus. Transaksinya tidak terpengaruh.',
+class _CycleRow extends StatelessWidget {
+  const _CycleRow({
+    required this.label,
+    required this.value,
+    this.color,
+    this.bold = false,
+  });
+
+  final String label;
+  final String value;
+  final Color? color;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+        Text(
+          value,
+          style: (bold ? theme.textTheme.titleSmall : theme.textTheme.bodyLarge)
+              ?.copyWith(color: color),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+      ],
     );
-    if (confirmed != true) return;
-
-    await ref.read(reportRepositoryProvider).softDeleteCustomReport(report.id);
-    messenger.showSnackBar(SnackBar(content: Text('${report.name} dihapus')));
   }
 }
 

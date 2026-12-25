@@ -14,7 +14,7 @@ urutan pekerjaan.
 | Query reaktif | `drift` + `Stream` | Saldo dan rekap harus ikut berubah begitu transaksi disimpan. Ini kebutuhan inti, bukan kemewahan |
 | Routing | `go_router` | Navigasi bertipe, cocok untuk lima tab + halaman detail |
 | Grafik | **`fl_chart`** (lisensi MIT) | Menggantikan Syncfusion yang berlisensi komersial. Lihat SPEC L-12 |
-| Lokalisasi | `flutter_localizations` + `gen-l10n` (berkas ARB) | Bawaan Flutter, tanpa pustaka pihak ketiga. Menggantikan `easy_localization` milik Sepran |
+| Lokalisasi | `flutter_localizations` + `gen-l10n` (berkas ARB) | Bawaan Flutter, tanpa pustaka pihak ketiga. Menggantikan `easy_localization` milik aplikasi lama |
 | Ekspor PDF | `pdf` (Apache-2.0) | |
 | Ekspor CSV | `csv` (MIT) | Format gratis tanpa batas, sesuai SPEC X-5 |
 | Ikon | `font_awesome_flutter` | |
@@ -55,7 +55,7 @@ lib/
     notifications/ inbox, konfirmasi, dan pengaturan auto-capture
     settings/     pengaturan, tema, bahasa, backup, ekspor, sinkronisasi
     onboarding/   pilih tema, izin notifikasi, tur
-  l10n/           app_id.arb, app_en.arb, app_th.arb
+  l10n/           app_id.arb, app_en.arb
 supabase/
   schema.sql      tabel cloud, index, dan kebijakan RLS
 web/              index.html, manifest, sqlite3.wasm, drift_worker.js
@@ -136,7 +136,7 @@ Flash Free. Ketiga sesi kini memakai model yang sama.
 Penggabungan empat cabang itu belum dijadwalkan dan masih menjadi pekerjaan
 pemilik proyek. `pubspec.lock` hampir pasti bentrok dan cukup dibangkitkan ulang.
 
-**Langkah 6 (Rekap) selesai dibangun.** Tampilannya mengikuti susunan Sepran:
+**Langkah 6 (Rekap) selesai dibangun.** Tampilannya mengikuti susunan aplikasi lama:
 tab **Realtime**, **Bulanan**, dan **Custom**, lalu rincian per kategori dan per
 judul dengan baris "Lainnya", rata-rata per hari, dan halaman **Tren Aset**.
 Ikon gerigi di kanan atas membuka **Konfigurasi Rekap** yang hanya punya dua
@@ -189,7 +189,7 @@ Tiga pekerjaan menyusul setelah modul inti berdiri. Semuanya bersifat
 | Rekap | Realtime, Bulanan, Custom, rincian, tren aset, pengaturan rekap |
 | Anggaran | Daftar anggaran per kategori, form tambah/ubah, progres dan sisa |
 | Notifikasi | Inbox draft, konfirmasi draft, pengaturan akses & pemetaan rekening |
-| Pengaturan | Pengaturan utama, tema, bahasa, pengingat, backup & restore, hubungi, tentang, Notifikasi Otomatis, Sinkronisasi & Akun |
+| Pengaturan | Pengaturan utama: tampilkan angka desimal, impor dari aplikasi lama, Notifikasi Otomatis, hapus semua data, pengingat, tema, bahasa; Sinkronisasi & Akun hanya bila build dikonfigurasi |
 
 ## 5. Lisensi pustaka
 

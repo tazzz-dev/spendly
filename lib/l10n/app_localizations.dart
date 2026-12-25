@@ -7,7 +7,6 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_id.dart';
-import 'app_localizations_th.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,7 +96,6 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('id'),
-    Locale('th'),
   ];
 
   /// No description provided for @settingsTitle.
@@ -105,24 +103,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Setting'**
   String get settingsTitle;
-
-  /// No description provided for @settingsRestorePurchase.
-  ///
-  /// In id, this message translates to:
-  /// **'Pulihkan Pembayaran Sebelumnya'**
-  String get settingsRestorePurchase;
-
-  /// No description provided for @settingsRemoveAds.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus Iklan'**
-  String get settingsRemoveAds;
-
-  /// No description provided for @settingsUnavailable.
-  ///
-  /// In id, this message translates to:
-  /// **'Fitur ini belum tersedia di versi ini'**
-  String get settingsUnavailable;
 
   /// No description provided for @settingsShowDecimals.
   ///
@@ -135,12 +115,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Contoh: {amount}'**
   String settingsShowDecimalsExample(String amount);
-
-  /// No description provided for @settingsBackupRestore.
-  ///
-  /// In id, this message translates to:
-  /// **'Backup dan Restore Data'**
-  String get settingsBackupRestore;
 
   /// No description provided for @settingsDeleteAll.
   ///
@@ -250,7 +224,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'id', 'th'].contains(locale.languageCode);
+      <String>['en', 'id'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -263,8 +237,6 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'id':
       return AppLocalizationsId();
-    case 'th':
-      return AppLocalizationsTh();
   }
 
   throw FlutterError(

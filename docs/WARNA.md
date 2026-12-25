@@ -7,9 +7,9 @@ Seluruh warna ada di **`lib/app/palette.dart`**. Tidak ada lagi nilai heksadesim
 warna di layar mana pun; layar memanggil nama peran (`AppPalette.positive`,
 `TxColors.moneyOut`, dan seterusnya).
 
-## Yang diukur dari Sepran
+## Yang diukur dari aplikasi lama
 
-Angka di bawah bukan perkiraan. Tangkapan layar Sepran v5.2.2 diambil dari
+Angka di bawah bukan perkiraan. Tangkapan layar aplikasi lama v5.2.2 diambil dari
 perangkat, lalu warna dominan tiap bidang dihitung piksel demi piksel.
 
 | Peran | Nilai | Terlihat di |
@@ -23,11 +23,11 @@ perangkat, lalu warna dominan tiap bidang dihitung piksel demi piksel.
 
 Dua hal yang mudah salah dibaca, dan sudah diikuti apa adanya:
 
-1. **Nominal negatif tidak dimerahi.** Di daftar Sepran, pengeluaran dan "Memberi"
+1. **Nominal negatif tidak dimerahi.** Di daftar aplikasi lama, pengeluaran dan "Memberi"
    berwarna teks biasa; tanda minusnya yang berbicara. Merah hanya muncul pada
    tombol arah dan ikon jenis.
 2. **Pemasukan punya dua warna.** Ikon jenisnya oranye (`#FB8C00`), tetapi
-   angkanya hijau (`#4BA894`). Ini bukan kelalaian: Sepran memang begitu, dan
+   angkanya hijau (`#4BA894`). Ini bukan kelalaian: aplikasi lama memang begitu, dan
    SPEC T-12 (hijau) serta T-16 (oranye) sama-sama benar karena keduanya
    membicarakan hal yang berbeda.
 
@@ -44,7 +44,7 @@ Dua hal yang mudah salah dibaca, dan sudah diikuti apa adanya:
 
 ## Tema
 
-Empat tema tetap seperti Sepran (SPEC G-6, ST-4): **Biru Terang**, **Mode Pink**,
+Empat tema tetap seperti aplikasi lama (SPEC G-6, ST-4): **Biru Terang**, **Mode Pink**,
 **Mode Ungu**, **Mode Gelap**. Tema hanya mengubah warna aksen — bilah atas,
 tombol tambah, tab terpilih, pilihan berganda. Warna uang tidak ikut berubah,
 supaya arti oranye/merah/hijau tetap sama di tema mana pun.

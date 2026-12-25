@@ -22,7 +22,7 @@ const Color debtReceiveColor = AppPalette.moneyIn;
 
 /// Total Menerima di kepala halaman **khusus berwarna hijau** menurut SPEC H-1.
 /// Warnanya sengaja tidak diselaraskan dengan oranye di tempat lain: dokumen
-/// memintanya demikian, dan Sepran memang tidak seragam (lihat SPEC T-12).
+/// memintanya demikian, dan aplikasi lama memang tidak seragam (lihat SPEC T-12).
 const Color debtTotalReceiveColor = AppPalette.positive;
 
 /// Sel ringkasan pertama di halaman detail juga berwarna hijau (SPEC H-14).

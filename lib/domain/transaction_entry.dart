@@ -79,8 +79,9 @@ class TransactionEntry {
 
   /// Baris utama di daftar: tebal dan hitam. SPEC T-11.
   ///
-  /// Sepran menaruh **kategori** di sini, bukan judul. Pindah saldo dan koreksi
-  /// saldo memang tidak punya kategori, jadi keduanya memakai sebutan jenisnya.
+  /// Aplikasi lama menaruh **kategori** di sini, bukan judul. Pindah saldo dan
+  /// koreksi saldo memang tidak punya kategori, jadi keduanya memakai sebutan
+  /// jenisnya.
   String get primaryLabel {
     if (kind == TxKind.transferOut || kind == TxKind.transferIn) {
       return 'Pindah Saldo';

@@ -32,7 +32,7 @@ class DebtRepository {
   /// Kategori baris `transactions` yang lahir dari entri hutang.
   ///
   /// Dipakai supaya pembayaran hutang tetap bisa dipisahkan dari pengeluaran
-  /// biasa; VERIFIKASI.md butir 7 menemukan Sepran memang menampilkan baris
+  /// biasa; VERIFIKASI.md butir 7 menemukan aplikasi lama memang menampilkan baris
   /// "Hutang Piutang" tersendiri di rekap.
   static const String mirroredCategory = 'Hutang Piutang';
 

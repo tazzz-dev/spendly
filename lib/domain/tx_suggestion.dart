@@ -2,7 +2,7 @@ import 'tx_kind.dart';
 
 /// Satu saran judul atau kategori yang pernah dipakai pengguna.
 ///
-/// Menggantikan `judul_data_harian` dan `kategori_data_harian` milik Sepran.
+/// Menggantikan `judul_data_harian` dan `kategori_data_harian` milik aplikasi lama.
 /// Lihat SPEC §5.5 dan DATA-MODEL `suggestions`.
 class TxSuggestion {
   const TxSuggestion({

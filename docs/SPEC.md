@@ -1,18 +1,18 @@
 # Spesifikasi Fungsional — Aplikasi Pencatatan Keuangan
 
-Versi 1.2 · Dasar: analisis statis **Sepran 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.7, §5.14, dan §5.16
+Versi 1.2 · Dasar: analisis statis **APK lama 5.2.2** (Flutter 3.11.3) · Bukti lengkap: `_apk/_analysis/TEMUAN.md` · Fitur tambahan kita ada di §5.7, §5.14, dan §5.16
 
 ## 0. Cara membaca dokumen ini
 
 Versi ini bukan lagi kumpulan dugaan. Isinya berasal dari skema database,
-struktur paket, daftar dependensi, dan inventaris teks UI aplikasi Sepran yang
+struktur paket, daftar dependensi, dan inventaris teks UI aplikasi lama yang
 dibaca langsung dari berkas APK-nya. Setiap butir punya penanda sumber:
 
 | Penanda | Arti |
 | --- | --- |
-| `[x]` | **Terverifikasi dari APK Sepran.** Begini cara Sepran bekerja. Ikuti bila ingin paritas. |
+| `[x]` | **Terverifikasi dari APK lama.** Begini cara aplikasi lama bekerja. Ikuti bila ingin paritas. |
 | `[?]` | **Belum terverifikasi.** Terlihat jejaknya, tapi artinya perlu dipastikan dengan mengamati aplikasi di HP. |
-| `[★]` | **Keputusan kita.** Sengaja menyimpang dari Sepran, dengan alasan yang ditulis di tempat itu. |
+| `[★]` | **Keputusan kita.** Sengaja menyimpang dari aplikasi lama, dengan alasan yang ditulis di tempat itu. |
 
 Aturan: jangan mengimplementasikan butir `[?]` sebagai keputusan final. Butir
 `[★]` boleh diubah, tapi baca alasannya dulu.
@@ -24,16 +24,16 @@ dan `docs/RENCANA-BUILD.md` (keputusan teknis dan urutan pekerjaan).
 
 ## 1. Tujuan dan prinsip
 
-Aplikasi pencatatan keuangan pribadi yang **berperilaku sama** dengan Sepran,
+Aplikasi pencatatan keuangan pribadi yang **berperilaku sama** dengan aplikasi lama,
 lalu ditambah fitur sendiri.
 
 | # | Prinsip | Asal |
 | --- | --- | --- |
-| P1 | Offline-first. Seluruh data di SQLite lokal. Tidak ada permintaan jaringan di jalur kritis. | `[x]` Sepran pakai `sqflite` |
-| P2 | Catat cepat: jumlah, judul, kategori, rekening. Tidak lebih. | `[x]` pesan validasi Sepran hanya menyebut empat field itu |
+| P1 | Offline-first. Seluruh data di SQLite lokal. Tidak ada permintaan jaringan di jalur kritis. | `[x]` Aplikasi lama pakai `sqflite` |
+| P2 | Catat cepat: jumlah, judul, kategori, rekening. Tidak lebih. | `[x]` pesan validasi aplikasi lama hanya menyebut empat field itu |
 | P3 | Rekening default selalu ada, sehingga pengguna tidak pernah "tidak bisa mencatat". | `[x]` ada rekening default yang tidak boleh dihapus |
 | P4 | Uang pengguna milik pengguna: ekspor penuh, backup tanpa terkunci. | `[★]` |
-| P5 | Fitur berbayar tidak boleh menyandera data. Iklan boleh, tapi mengekspor data sendiri harus selalu bisa. | `[★]` Sepran mengunci ekspor Excel/PDF di balik pembelian |
+| P5 | Fitur berbayar tidak boleh menyandera data. Iklan boleh, tapi mengekspor data sendiri harus selalu bisa. | `[★]` Aplikasi lama mengunci ekspor Excel/PDF di balik pembelian |
 
 ---
 
@@ -41,7 +41,7 @@ lalu ditambah fitur sendiri.
 
 | Istilah | Definisi |
 | --- | --- |
-| **Rekening** | Wadah uang. Sepran menyebutnya "Rekening", bukan "Dompet". |
+| **Rekening** | Wadah uang. Aplikasi lama menyebutnya "Rekening", bukan "Dompet". |
 | **Transaksi** | Satu pencatatan pemasukan atau pengeluaran. |
 | **Judul** | Nama singkat transaksi. **Wajib diisi.** `[x]` |
 | **Kategori** | Pengelompokan transaksi. **Wajib diisi**, bersifat teks bebas dengan saran otomatis. `[x]` |
@@ -50,7 +50,7 @@ lalu ditambah fitur sendiri.
 | **Koreksi Saldo** | Penyesuaian manual terhadap saldo rekening. Jenis transaksi tersendiri. `[x]` |
 | **Hutang Piutang** | Catatan uang yang dipinjam atau dipinjamkan. |
 | **Cicilan** | Satu baris pembayaran pada catatan hutang. |
-| **Rekap** | Laporan. Sepran punya tiga jenis: Realtime, Bulanan, Custom. `[x]` |
+| **Rekap** | Laporan. Aplikasi lama punya tiga jenis: Realtime, Bulanan, Custom. `[x]` |
 | **Saldo Awal / Saldo Akhir** | Saldo rekening di awal dan di akhir rentang rekap. `[x]` |
 | **Selisih** | Pemasukan dikurangi pengeluaran dalam rentang. `[x]` |
 | **Sisa Saldo** | Saldo akhir setelah seluruh pergerakan dalam rentang. `[x]` |
@@ -65,23 +65,23 @@ lalu ditambah fitur sendiri.
 | G-1 | Nominal ditampilkan `Rp1.234.567`. Pemisah ribuan titik. | `[x]` |
 | G-2 | Ada setelan **"Tampilkan Angka Desimal"** (nyala/mati), **aktif secara bawaan**. Format angka: ribuan dipisah **titik**, desimal dipisah **koma**, dua angka di belakang koma. Contoh `10.000,00`. | `[x]` |
 | G-3 | Input nominal memakai kalkulator bawaan di dalam aplikasi, bukan sekadar keyboard angka. | `[x]` widget `calculator` |
-| G-4 | Tanggal transaksi disimpan sebagai **teks lokal `YYYY-MM-DD`**. Alasannya: Indonesia tidak memakai DST, dan pengelompokan per hari serta pengurutan jadi sepele. Jam disimpan terpisah sebagai kolom `time` opsional. | `[★]` Sepran menyimpan epoch ms (`INTEGER`) plus kolom `time` terpisah |
+| G-4 | Tanggal transaksi disimpan sebagai **teks lokal `YYYY-MM-DD`**. Alasannya: Indonesia tidak memakai DST, dan pengelompokan per hari serta pengurutan jadi sepele. Jam disimpan terpisah sebagai kolom `time` opsional. | `[★]` Aplikasi lama menyimpan epoch ms (`INTEGER`) plus kolom `time` terpisah |
 | G-5 | Jam bersifat opsional; kolom `time` baru ditambahkan belakangan pada sebagian besar tabel. | `[x]` jejak migrasi |
 | G-6 | Ada **empat tema berwarna**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih saat pertama membuka aplikasi. | `[x]` |
-| G-7 | Bahasa: Indonesia, Inggris, Thailand. | `[x]` |
+| G-7 | Bahasa: Indonesia, Inggris. | `[★]` Bahasa Thailand dihapus |
 | G-8 | Harus selalu ada satu rekening default. Rekening itu hanya bisa diedit, tidak bisa dihapus. | `[x]` |
 | G-9 | Nama rekening harus unik. | `[x]` |
 | G-10 | Menekan tombol kembali sekali lagi untuk keluar dari aplikasi (bukan langsung keluar). | `[x]` |
-| G-11 | Uang disimpan sebagai **bilangan bulat** dalam satuan rupiah utuh, bukan `REAL`. | `[★]` Sepran memakai `REAL` (floating point). Lihat §5.1 untuk alasan kita tidak meniru. |
+| G-11 | Uang disimpan sebagai **bilangan bulat** dalam satuan rupiah utuh, bukan `REAL`. | `[★]` Aplikasi lama memakai `REAL` (floating point). Lihat §5.1 untuk alasan kita tidak meniru. |
 | G-12 | Kolom **input** nominal memisahkan ribuan dengan titik saat pengguna mengetik, mulai dari seribu: `1000` tampil `1.000`, `1000000` tampil `1.000.000`. Pemisah yang ditempel (titik atau koma) dibuang lalu dikelompokkan ulang. Kursor dijaga di posisi relatif terhadap digit. Nilai tersimpan tetap bilangan bulat (G-11). | `[★]` |
 
 ---
 
 ## 4. Empat jenis pergerakan uang
 
-Ini fondasi seluruh aplikasi. Sepran menyimpannya di **empat tabel terpisah**.
+Ini fondasi seluruh aplikasi. Aplikasi lama menyimpannya di **empat tabel terpisah**.
 
-| Jenis | Field khas | Efek saldo | Tabel Sepran |
+| Jenis | Field khas | Efek saldo | Tabel aplikasi lama |
 | --- | --- | --- | --- |
 | **Pemasukan** | tanggal, jumlah, judul, kategori, keterangan, rekening | **+** pada rekening | `data_harian` (`jenisTransaksi=1`) `[x]` |
 | **Pengeluaran** | sama seperti pemasukan | **−** pada rekening | `data_harian` (`jenisTransaksi=2`) `[x]` |
@@ -110,9 +110,9 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 | --- | --- | --- |
 | M-1 | Saldo rekening dihitung dari rumus di atas, tidak disimpan sebagai angka yang diperbarui manual. | `[x]` ada method terpisah per komponen |
 | M-2 | Pindah Saldo tidak pernah dihitung sebagai pemasukan atau pengeluaran di rekap. | `[x]` |
-| M-3 | Rekening asal dan tujuan Pindah Saldo harus berbeda. | `[★]` pewarisan logika; Sepran tidak memvalidasi ini secara eksplisit di skema |
+| M-3 | Rekening asal dan tujuan Pindah Saldo harus berbeda. | `[★]` pewarisan logika; aplikasi lama tidak memvalidasi ini secara eksplisit di skema |
 | M-4 | Rekening pada Cicilan Hutang **opsional**. Bila kosong, cicilan tidak memengaruhi saldo mana pun. | `[x]` "Pilih Rekening (tidak wajib diisi)" |
-| M-5 | Menghapus rekening hanya boleh bila tidak ada pergerakan yang memakainya. | `[x]` pesan galat Sepran |
+| M-5 | Menghapus rekening hanya boleh bila tidak ada pergerakan yang memakainya. | `[x]` pesan galat aplikasi lama |
 
 ---
 
@@ -120,13 +120,13 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 
 ### 5.1 Rekening
 
-**Field Sepran:** `id, name, walletTypeDesc, balance, frequentlyUsed, currency, icon, createdAt, updatedAt`
+**Field aplikasi lama:** `id, name, walletTypeDesc, balance, frequentlyUsed, currency, icon, createdAt, updatedAt`
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
 | R-1 | Field yang dilihat pengguna: Nama (wajib, unik), Saldo, Tipe, Ikon, Mata uang. | `[x]` |
 | R-2 | Daftar rekening menampilkan **Total Saldo** di bagian atas. | `[x]` |
-| R-3 | Urutan daftar mengikuti frekuensi pemakaian. Rekening yang baru dipakai melompat ke atas dengan jarak jauh (Sepran menambah `+11` pada penghitungnya, bukan `+1`). | `[x]` |
+| R-3 | Urutan daftar mengikuti frekuensi pemakaian. Rekening yang baru dipakai melompat ke atas dengan jarak jauh (aplikasi lama menambah `+11` pada penghitungnya, bukan `+1`). | `[x]` |
 | R-4 | Rekening tidak dapat dihapus bila masih dipakai pergerakan apa pun. Pesannya mengarahkan pengguna menghapus transaksinya dulu. | `[x]` |
 | R-5 | Rekening default tidak dapat dihapus, hanya diedit. | `[x]` |
 | R-6 | Ada kolom `currency`, tetapi belum terlihat dipakai di UI. Kita siapkan fieldnya, tidak dipakai di versi pertama. | `[?]` |
@@ -134,22 +134,22 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 | R-8 | Saldo disimpan `REAL` (floating point). | `[x]` |
 | R-9 | **Kita simpan saldo sebagai integer rupiah utuh.** Alasannya: seluruh perhitungan saldo jadi aritmetika bilangan bulat, bebas dari galat pembulatan. Setelan "Tampilkan Angka Desimal" tetap kita sediakan untuk tampilan, tapi tidak mengubah cara penyimpanan. | `[★]` |
 | R-10 | **Keunikan nama ditegakkan index unik parsial** (`WHERE deleted_at IS NULL`), bukan `unique()` pada kolomnya. Kalau keunikannya berlaku untuk seluruh baris, nama rekening yang sudah dihapus tidak akan pernah bisa dipakai lagi — padahal kita memakai hapus lunak. Lihat DATA-MODEL RW-13. | `[★]` |
-| R-11 | Rekening mana yang berperan sebagai default **belum bisa dipilih pengguna**. Rekening bawaan dari pemasangan pertama yang memegang peran itu. Belum terlihat apakah Sepran punya pengaturan semacam itu. | `[?]` |
+| R-11 | Rekening mana yang berperan sebagai default **belum bisa dipilih pengguna**. Rekening bawaan dari pemasangan pertama yang memegang peran itu. Belum terlihat apakah aplikasi lama punya pengaturan semacam itu. | `[?]` |
 
 ### 5.2 Transaksi (Pemasukan dan Pengeluaran)
 
-**Field Sepran:** `id, tanggal, jumlah, judul, kategori, idWallet, keterangan, jenisTransaksi, time, createdAt, updatedAt`
+**Field aplikasi lama:** `id, tanggal, jumlah, judul, kategori, idWallet, keterangan, jenisTransaksi, time, createdAt, updatedAt`
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
-| T-1 | Empat field wajib: **jumlah, judul, kategori, rekening**. Pesan Sepran: "Jumlah, judul, kategori, dan rekening harus diisi." | `[x]` |
+| T-1 | Empat field wajib: **jumlah, judul, kategori, rekening**. Pesan aplikasi lama: "Jumlah, judul, kategori, dan rekening harus diisi." | `[x]` |
 | T-2 | Keterangan opsional. Placeholder: "Keterangan (tidak wajib diisi)". | `[x]` |
 | T-3 | `jenisTransaksi`: **1 = pemasukan, 2 = pengeluaran**. | `[x]` |
-| T-4 | Jumlah harus > 0. Sepran menyimpan `jumlah` positif di kedua jenis; tanda ditentukan oleh `jenisTransaksi`. | `[x]` |
+| T-4 | Jumlah harus > 0. Aplikasi lama menyimpan `jumlah` positif di kedua jenis; tanda ditentukan oleh `jenisTransaksi`. | `[x]` |
 | T-5 | Ada fitur **Salin Transaksi** yang membuka form terisi dari transaksi yang ada. | `[x]` |
 | T-6 | **Tiga field** dapat diisi dengan suara lewat ikon mikrofon di ujung kanannya: **Judul**, **Kategori**, dan **Keterangan**. Bukan hanya judul. | `[x]` |
 | T-7 | Konfirmasi hapus: "Apakah Anda yakin akan menghapus transaksi ini?" | `[x]` |
-| T-8 | Sepran tidak punya konsep hapus lunak. Penghapusan benar-benar menghapus baris. | `[★]` Kita pakai hapus lunak (`deleted_at`), agar bisa dibatalkan dan aman saat sinkronisasi. Tidak terlihat oleh pengguna, jadi paritas tetap terjaga. |
+| T-8 | aplikasi lama tidak punya konsep hapus lunak. Penghapusan benar-benar menghapus baris. | `[★]` Kita pakai hapus lunak (`deleted_at`), agar bisa dibatalkan dan aman saat sinkronisasi. Tidak terlihat oleh pengguna, jadi paritas tetap terjaga. |
 | T-9 | Urutan daftar: tanggal menurun, lalu waktu. | `[?]` belum dapat dipastikan — tiga baris pada tangkapan layar tidak cukup membedakan urutan waktu dari urutan masukan |
 | T-10 | Halaman transaksi bisa dibaca per hari, dengan ringkasan harian dan tombol **Tambah Data**. | `[x]` |
 | T-11 | Di daftar transaksi, **kategori** adalah baris utama (tebal, hitam) dan **judul** adalah baris kedua (abu-abu). Nominal pengeluaran bertanda minus. | `[x]` |
@@ -166,7 +166,7 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 | T-22 | **Pemasukan dan Pengeluaran memakai form yang sama persis.** Yang berbeda hanya isi daftar saran. Terbukti dari dua tangkapan layar: susunan field identik, chip judul dan kategori berbeda. | `[x]` memperkuat C-3 |
 | T-23 | Menekan satu baris membuka **halaman Detail Transaksi**, bukan lembar aksi. Bilah atas: kembali, judul "Detail Transaksi", ikon **salin**, **pensil**, dan **tempat sampah**. Isi: lingkaran ikon berwarna, sebutan jenis dalam huruf besar, nominal besar berwarna, `tanggal · jam`, lalu kartu berisi **Rekening, Judul, Kategori** (sebagai lencana), dan **Keterangan**. Warna kepala mengikuti jenis: pengeluaran merah, pemasukan hijau, pindah/koreksi abu-abu. | `[x]` |
 | T-24 | Menghapus mengembalikan keadaan sebelum catatan itu dibuat: saldo rekening dan seluruh rekap dihitung ulang tanpa baris tersebut. Sesudah menghapus, tersedia **Urungkan** untuk memulihkannya. | `[★]` turunan dari T-8 (hapus lunak) |
-| T-25 | Pensil membuka **form yang sama, terisi** dengan nilai sekarang, berjudul "Ubah Transaksi". Mengubah Pindah Saldo mengubah **kedua sisi** sekaligus supaya saldo tetap seimbang. | `[?]` judul layar ubah di Sepran belum terlihat |
+| T-25 | Pensil membuka **form yang sama, terisi** dengan nilai sekarang, berjudul "Ubah Transaksi". Mengubah Pindah Saldo mengubah **kedua sisi** sekaligus supaya saldo tetap seimbang. | `[?]` judul layar ubah di aplikasi lama belum terlihat |
 | T-26 | Bila ada lebih dari satu rekening, daftar harian menampilkan **deretan chip filter rekening** (Semua, lalu nama tiap rekening). Memilih satu rekening menyaring baris **dan** kartu ringkasan hari itu; keadaan kosong menjelaskan bahwa tidak ada transaksi di rekening tersebut. | `[★]` tambahan kita |
 
 ### 5.3 Pindah Saldo
@@ -181,7 +181,7 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 | S-3 | Disimpan sebagai **satu baris** dengan `idWalletSource` dan `idWalletDestination`. | `[x]` |
 | S-4 | Tidak dihitung sebagai pemasukan/pengeluaran di rekap. | `[x]` |
 | S-5 | Pindah saldo dapat dicari lewat nama rekening asal maupun tujuan. | `[x]` query pencarian memakai `wallet_source.name` dan `wallet_destination.name` |
-| S-6 | Sepran tidak mengenal biaya admin pada pindah saldo. Kita menambahkannya sebagai **field opsional**: bila diisi, biaya dicatat sebagai baris **pengeluaran terpisah** di rekening asal dengan `transfer_group_id` yang sama, sehingga saldo asal berkurang sebesar jumlah transfer + biaya, sedangkan rekening tujuan tetap menerima jumlah transfer. Biaya ikut terhapus/dipulihkan bersama transfer dan tidak boleh melebihi jumlah transfer. | `[★]` tambahan kita |
+| S-6 | aplikasi lama tidak mengenal biaya admin pada pindah saldo. Kita menambahkannya sebagai **field opsional**: bila diisi, biaya dicatat sebagai baris **pengeluaran terpisah** di rekening asal dengan `transfer_group_id` yang sama, sehingga saldo asal berkurang sebesar jumlah transfer + biaya, sedangkan rekening tujuan tetap menerima jumlah transfer. Biaya ikut terhapus/dipulihkan bersama transfer dan tidak boleh melebihi jumlah transfer. | `[★]` tambahan kita |
 | S-7 | **Kita simpan sebagai dua baris terhubung.** Perilaku pengguna sama persis, tapi rumus saldo cukup satu penjumlahan, dan rekap otomatis tidak menghitung pindah saldo sebagai pemasukan/pengeluaran. | `[★]` |
 | S-8 | Dicapai dari tombol `+` di halaman Transaksi, sebagai **pilihan paling atas** di antara tiga pilihan. Ikon abu-abu berisi dua panah berlawanan arah. | `[x]` |
 
@@ -198,7 +198,7 @@ Nama method aslinya: `getBalanceFromIncomes`, `getBalanceFromExpenses`,
 
 ### 5.5 Judul dan Kategori
 
-Ini bagian paling khas dari Sepran, dan mudah salah tiru.
+Ini bagian paling khas dari aplikasi lama, dan mudah salah tiru.
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
@@ -208,10 +208,10 @@ Ini bagian paling khas dari Sepran, dan mudah salah tiru.
 | C-4 | Setiap saran mencatat `digunakan` (berapa kali dipakai) dan `terakhirDigunakan` (kapan terakhir dipakai). | `[x]` |
 | C-5 | Saran yang sudah lama tidak dipakai dibersihkan otomatis. | `[x]` `delete from judul_data_harian where jenisTransaksi=? and terakhirDigunakan<?` |
 | C-6 | Menghapus transaksi mengurangi penghitung `digunakan`, dengan batas bawah nol. | `[x]` `SET digunakan = digunakan - 1 WHERE digunakan > 0` |
-| C-7 | Saat mengetik judul, Sepran dapat menyarankan kategorinya. | `[x]` ada method `getCategoryByTitle` |
+| C-7 | Saat mengetik judul, aplikasi lama dapat menyarankan kategorinya. | `[x]` ada method `getCategoryByTitle` |
 | C-8 | Placeholder input kategori: "Ketik disini untuk kategori baru". | `[x]` |
 | C-9 | **Kita pakai tabel saran yang sama**, tapi pengguna tetap boleh membuat kategori tetap yang bisa dipilih. Ini menghilangkan risiko salah ketik, tanpa menghilangkan kecepatan. | `[★]` |
-| C-10 | Batas pembersihan saran (jumlah hari) kita tetapkan **30 hari** dan dibuat dapat diatur. | `[?]` angka asli Sepran belum terbaca |
+| C-10 | Batas pembersihan saran (jumlah hari) kita tetapkan **30 hari** dan dibuat dapat diatur. | `[?]` angka asli aplikasi lama belum terbaca |
 
 ### 5.6 Hutang Piutang
 
@@ -237,7 +237,7 @@ keterangan kosong, tertulis **"Tanpa keterangan"**.
 | H-14 | Halaman detail punya **tiga sel ringkasan berikon tanpa label**: panah ke atas berwarna hijau, panah ke bawah, dan sebuah ikon bulat merah muda. Pada satu contoh, nilainya 0,00 · 200.000,00 · 200.000,00. Sel pertama dan kedua adalah Menerima dan Memberi; **sel ketiga paling mungkin sisa**, tetapi belum dapat dipastikan karena salah satu sisinya nol. | `[?]` butuh satu catatan hutang yang punya entri di **kedua** arah |
 | H-10 | Tidak ada tanggal jatuh tempo. | `[x]` tidak ada kolomnya |
 | H-11 | Buku besar tetap **dua arah** dan nominal baris tetap dihitung dari entri bertanda. **Target** (H-17) adalah metadata pokok yang terpisah dan tidak mengubah buku besar; kelebihan bayar diukur terhadap target (H-23), bukan terhadap `net`. | `[★]` koreksi dari versi sebelumnya dokumen ini |
-| H-15 | Entri hutang yang diberi rekening **dicerminkan menjadi baris transaksi**, dan baris cermin itu **tidak boleh** disunting atau dihapus dari halaman Detail Transaksi — sumber kebenarannya ada di catatan hutang. Halaman detail menampilkan keterangan dan mematikan kedua tombolnya. | `[★]` keputusan kita; Sepran tidak memperlihatkan tautan ini |
+| H-15 | Entri hutang yang diberi rekening **dicerminkan menjadi baris transaksi**, dan baris cermin itu **tidak boleh** disunting atau dihapus dari halaman Detail Transaksi — sumber kebenarannya ada di catatan hutang. Halaman detail menampilkan keterangan dan mematikan kedua tombolnya. | `[★]` keputusan kita; aplikasi lama tidak memperlihatkan tautan ini |
 | H-16 | Halaman Hutang punya **dua mode tampilan**: **Normal** dan **Target**, dengan pemilih di bawah bilah judul. Keduanya membaca data yang sama; yang berbeda adalah cara menyajikannya. Mode terakhir tidak perlu diingat lintas peluncuran. | `[★]` keputusan kita |
 | H-17 | Catatan boleh punya target: `debts.target_amount` + `debts.target_direction` (`owe` = saya berutang, `owed` = orang berutang ke saya). Target adalah **metadata pokok utang**, bukan saldo dan bukan transaksi. | `[★]` |
 | H-18 | Membuat atau mengubah target **tidak boleh** menulis `transactions`, tidak mengubah saldo rekening, dan tidak mengubah mutasi Rekap. | `[★]` |
@@ -254,7 +254,7 @@ keterangan kosong, tertulis **"Tanpa keterangan"**.
 | H-29 | Pencarian (H-8) tetap berlaku di kedua mode. Urutan tab Target: sisa terbesar lebih dulu, lalu tanggal terbaru. Catatan Lunas tetap tampil dengan badge, di bawah catatan aktif. | `[★]` |
 
 **Tambahan kita.** Mode **Normal | Target** (H-16 sampai H-29) adalah fitur
-pembeda, bukan tiruan Sepran. Bentuk dan alasan lengkapnya ada di
+pembeda, bukan tiruan aplikasi lama. Bentuk dan alasan lengkapnya ada di
 `USULAN-HUTANG-TARGET.md`; ringkasnya: tab Normal tetap seperti di atas,
 sedangkan tab Target menyajikan catatan bertarget sebagai progress pokok yang
 terpisah dari saldo dan Rekap.
@@ -262,8 +262,8 @@ terpisah dari saldo dan Rekap.
 ### 5.7 Anggaran
 
 **Status: sudah berjalan sebagai tab utama.** Anggaran menempati slot tab
-kelima. Fitur ini tidak ada di Sepran, jadi seluruh bentuknya adalah keputusan
-kita (bukan paritas).
+kelima. Fitur ini tidak ada di aplikasi lama, jadi seluruh bentuknya adalah
+keputusan kita (bukan paritas).
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
@@ -271,17 +271,18 @@ kita (bukan paritas).
 | A-2 | Satu anggaran boleh mencakup **beberapa kategori**. Sebuah kategori hanya boleh ada di satu anggaran aktif supaya pengeluaran tidak dihitung dua kali. Kategori dicocokkan tanpa membedakan huruf besar/kecil dan spasi tepi, sehingga "Makan", "makan", dan " Makan " dianggap sama. | `[★]` |
 | A-3 | Setiap anggaran punya periode **Mingguan** (Senin–Minggu) atau **Bulanan** (tanggal 1–akhir bulan). Periode berulang otomatis; tidak perlu membuat ulang tiap minggu/bulan. | `[★]` |
 | A-4 | Pemakaian dihitung dari transaksi **pengeluaran** yang kategorinya termasuk dalam anggaran, pada periode berjalan, lalu dijumlahkan terhadap satu batas. Pemasukan, pindah saldo, koreksi saldo, dan baris cermin hutang tidak dihitung. | `[★]` |
-| A-5 | Kartu anggaran menampilkan daftar kategori yang digabung (`Makan + Transportasi`), periode, `terpakai dari batas`, sisa, bilah progres, dan rentang tanggal. Bila pemakaian melewati batas, sisa menjadi negatif dan kartu diberi warna peringatan. | `[★]` |
+| A-5 | Kartu anggaran menampilkan **judul** sebagai baris utama, daftar kategori di bawahnya, periode, `terpakai dari batas`, sisa, bilah progres, dan rentang tanggal. Bila pemakaian melewati batas, sisa menjadi negatif dan kartu diberi warna peringatan. | `[★]` |
 | A-6 | Ambang peringatan bawaan 80% dari batas. Angka ini disimpan di `warn_percent` dan bisa diubah lewat data/sinkronisasi. | `[★]` |
-| A-7 | Anggaran baru atau perubahan dibuat lewat form: kotak kategori menampilkan chip kategori terpilih, membuka lembar pilih kategori jamak, dan menerima kategori baru. Nominal harus > 0. Menyimpan kategori yang sudah dipakai anggaran lain ditolak dengan pesan jelas. | `[★]` |
+| A-7 | Anggaran baru atau perubahan dibuat lewat form: **judul wajib**, kotak kategori menampilkan chip kategori terpilih, membuka lembar pilih kategori jamak, dan menerima kategori baru, lalu batas pengeluaran dan periode. Nominal harus > 0. Menyimpan kategori yang sudah dipakai anggaran lain ditolak dengan pesan jelas. | `[★]` |
 | A-8 | Menghapus anggaran bersifat hapus lunak, termasuk baris kategorinya. Transaksi yang sudah ada tidak ikut terhapus. | `[★]` |
+| A-9 | Kartu anggaran dapat diketuk untuk membuka **detail**. Detail menampilkan ringkasan periode berjalan, chip semua kategori anggaran, dan kartu riwayat **per periode** (mingguan atau bulanan sesuai `period`) berisi label rentang, jumlah transaksi, dan total periode, terbaru di atas. Kartu dipotong per halaman sesuai **Jumlah per Halaman** (L-20). Menekan kartu periode membuka daftar transaksi periode itu, dikelompokkan per tanggal: judul, kategori, jam, dan nominal. Aturan pemakaiannya sama dengan A-4. Tombol ubah bertulisan **Edit** berada di bagian bawah detail; hapus tetap ada di form. | `[★]` |
 
 > **Catatan navigasi.** Tab bawah: **Transaksi, Rekening, Rekap, Hutang,
 > Anggaran**. Pengaturan dibuka lewat ikon gerigi di header, bukan tab.
 
 ### 5.8 Rekap dan Laporan
 
-**Tiga jenis rekap:** Realtime · Bulanan · Custom. `[x]`
+**Tiga jenis rekap:** Realtime · Bulanan · Custom (berjendela). `[x]`
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
@@ -293,19 +294,21 @@ kita (bukan paritas).
 | L-4 | Ada baris **"Pengeluaran Lainnya"** untuk pengelompokan sisa. | `[x]` |
 | L-5 | Ada **rata-rata per hari**. | `[x]` |
 | L-6 | Ada halaman **Tren Aset**. | `[x]` |
-| L-7 | Halaman **"Konfigurasi Rekap"** berisi **tepat dua setelan**: **Tanggal Mulai** (pilihan hari dalam bulan, nilai bawaan **1**) dan **Saldo Akumulasi** (sakelar, bawaan **mati**), lalu sebuah tombol **Simpan**. Tidak ada setelan lain. | `[x]` |
+| L-7 | Halaman **"Konfigurasi Rekap"** berisi **tiga setelan**: **Tanggal Mulai** (pilihan hari dalam bulan, nilai bawaan **1**), **Saldo Akumulasi** (sakelar, bawaan **mati**), dan **Jumlah per Halaman** (10/25/50, bawaan **25**), lalu sebuah tombol **Simpan**. Setelan jendela tab Custom tidak ada di sini. | `[x]` |
 | L-7b | **Tanggal Mulai** adalah hari dimulainya periode rekap. Nilai 1 berarti periode mengikuti awal bulan; nilai 25 berarti periode berjalan dari tanggal 25 sampai tanggal 24 bulan berikutnya, yang berguna untuk siklus gaji. | `[★]` tafsiran kita, perlu satu tangkapan layar bernilai selain 1 untuk memastikan |
-| L-8 | Rekap kustom dapat **disimpan** dengan nama dan rentang tanggal, lalu diedit dan dihapus. Validasi: tanggal akhir tidak boleh lebih kecil dari tanggal awal. | `[x]` |
+| L-8 | Tab **Custom** punya tombol setelan di kanan bawah yang mengatur dua jendela: **Pemasukan** dan **Pengeluaran**, masing-masing **Hari Mulai** dan **Hari Selesai** (1 = Senin … 7 = Minggu). Panjang jendela dihitung melingkar 1–7 hari, jadi Mulai = Selesai berarti satu hari. Bawaan: pemasukan Jumat–Kamis, pengeluaran Senin–Minggu; ada tombol **Kembalikan bawaan**. Perubahan berlaku setelah **Simpan** dan disimpan di `app_settings` sehingga dipakai seluruh kartu dan halaman rinciannya. | `[★]` |
 | L-9 | Bila menyertakan Saldo Akumulasi, rekap menghitung Saldo Awal dari seluruh pergerakan sebelum rentang. | `[x]` nama fungsi `getFirstAndLastDate`, `getBalance` |
 | L-10 | Rekap tidak boleh menghitung Pindah Saldo sebagai pemasukan/pengeluaran. | `[x]` |
 | L-11 | Grafik memakai pie/bar/line. | `[?]` jenis tepatnya belum dibaca |
-| L-12 | Bila kita memakai pustaka grafik pihak ketiga, **periksa lisensinya lebih dulu**. Sepran memakai Syncfusion yang berlisensi komersial. | `[★]` |
+| L-12 | Bila kita memakai pustaka grafik pihak ketiga, **periksa lisensinya lebih dulu**. Aplikasi lama memakai Syncfusion yang berlisensi komersial. | `[★]` |
 | L-13 | Tab **Bulanan** menampilkan **daftar kartu per bulan** (Okt, Sep, Agu, Jul, …) dalam satu gulir ke bawah — bukan satu bulan dengan tombol pindah bulan. | `[x]` |
 | L-14 | Ikon **insights** di kanan atas halaman Rekap membuka **Rekap Detail** periode berjalan; ikon **tune** membuka **"Konfigurasi Rekap"**. | `[x]` + `[★]` |
-| L-15 | Rekap Detail menampilkan perbandingan dengan periode sebelumnya: siklus Realtime/Bulanan dibanding siklus penuh sebelumnya; rekap custom dibanding bulan kalender sebelumnya sebanyak cakupan bulan rentangnya. | `[★]` |
+| L-15 | Rekap Detail menampilkan perbandingan dengan periode sebelumnya: siklus Realtime/Bulanan dibanding siklus penuh sebelumnya. | `[★]` |
 | L-16 | Persentase perubahan hanya dihitung bila pembanding positif. Pembanding nol menampilkan **"baru"** bila nilai sekarang bergerak, atau **"—"** bila keduanya nol. | `[★]` |
 | L-17 | Rekap Detail menyediakan ekspor **CSV** tiga kolom `Bagian; Label; Nominal`, memakai titik koma, BOM UTF-8, nominal angka polos, dan lembar berbagi sistem. | `[★]` |
-| L-18 | Hanya rekap siklus yang boleh berpindah periode sebelumnya/berikutnya; rekap custom tetap pada rentang yang dibuka. | `[★]` |
+| L-18 | Hanya rekap siklus (Realtime/Bulanan) yang boleh berpindah periode sebelumnya/berikutnya. | `[★]` |
+| L-20 | **Jumlah per Halaman** (10/25/50, bawaan 25) memotong daftar kartu di tab **Custom** dan di riwayat transaksi **detail anggaran**. Bila ada lebih dari satu halaman, di bawah daftar tampil `Halaman X dari Y` dengan tombol sebelumnya/berikutnya; menggeser daftar ke **kanan** membuka halaman berikutnya dan ke **kiri** halaman sebelumnya. Halaman berjalan selalu dibatasi ulang saat isi atau setelan berubah. | `[★]` |
+| L-19 | Daftar tab **Custom** berisi satu kartu per **siklus jendela pengeluaran**, berulang tiap 7 hari mulai Hari Mulai pengeluaran (bukan minggu kalender), terbaru di atas; siklus tanpa catatan dilewati kecuali siklus berjalan, yang ditandai **berjalan**. Dana satu siklus adalah jendela pemasukan yang **selesai paling akhir** sebelum siklus pengeluaran berakhir. Kartu menampilkan **Dana**, **Pengeluaran**, **Selisih** bertanda, keterangan kedua jendela, dan selisih terhadap siklus sebelumnya. Menekan kartu membuka daftar pemasukan jendela dana dan pengeluaran siklus itu. Minggu anggaran tetap Senin–Minggu. | `[★]` |
 
 ### 5.9 Riwayat dan Pencarian
 
@@ -313,7 +316,7 @@ kita (bukan paritas).
 | --- | --- | --- |
 | F-1 | Ada halaman **Riwayat** dengan input kata kunci. | `[x]` ikon dokumen di bilah judul Transaksi |
 | F-2 | Pencarian mencakup **keterangan**, **nama rekening asal**, dan **nama rekening tujuan**. | `[x]` |
-| F-3 | Tidak ditemukan pencarian berdasarkan judul, kategori, atau rentang nominal. | `[x]` tidak ada di Sepran |
+| F-3 | Tidak ditemukan pencarian berdasarkan judul, kategori, atau rentang nominal. | `[x]` tidak ada di aplikasi lama |
 | F-4 | **Kita tambahkan** pencarian pada **judul** dan **kategori**. | `[x]` murah untuk ditambahkan dan sangat terasa manfaatnya |
 
 ### 5.10 Ekspor
@@ -322,11 +325,11 @@ kita (bukan paritas).
 | --- | --- | --- |
 | X-1 | Dua format: **Excel** dan **PDF**. | `[x]` |
 | X-2 | Pengguna memilih rentang **Dari** sampai **Sampai**. | `[x]` |
-| X-3 | Kolom ekspor: **TANGGAL, JUDUL, KATEGORI, PEMASUKAN, PENGELUARAN, KETERANGAN**. | `[x]` persis dari berkas bahasa Sepran |
-| X-4 | Di Sepran, ekspor adalah fitur berbayar. Ada alur pembayaran di dalam dialog ekspor, dan pesan "Pembayaran berhasil! Tekan tombol Export lagi untuk mengexport data Anda". | `[x]` |
+| X-3 | Kolom ekspor: **TANGGAL, JUDUL, KATEGORI, PEMASUKAN, PENGELUARAN, KETERANGAN**. | `[x]` persis dari berkas bahasa aplikasi lama |
+| X-4 | Di aplikasi lama, ekspor adalah fitur berbayar. Ada alur pembayaran di dalam dialog ekspor, dan pesan "Pembayaran berhasil! Tekan tombol Export lagi untuk mengexport data Anda". | `[x]` |
 | X-5 | **Kita jadikan ekspor gratis dan tanpa batas**: Excel maupun PDF, tanpa alur bayar. Data pengguna tidak boleh disandera. | `[★]` |
 | X-6 | Tidak ada fitur impor. | `[x]` |
-| X-7 | **Kita tambahkan Impor dari Sepran**: satu arah, lewat berkas Excel ekspor, dibuka dari Pengaturan → "Impor dari Sepran". Hasilnya **salinan**, bukan tautan — mengubah data di sini tidak mengubah Sepran, dan sebaliknya. | `[★]` jalan keluar dari Sepran tanpa mengetik ulang |
+| X-7 | **Kita tambahkan Impor dari aplikasi lama**: satu arah, lewat berkas Excel ekspor, dibuka dari Pengaturan → "Impor dari aplikasi lama". Hasilnya **salinan**, bukan tautan — mengubah data di sini tidak mengubah aplikasi lama, dan sebaliknya. | `[★]` jalan keluar dari aplikasi lama tanpa mengetik ulang |
 
 Aturan impor (X-7 dan X-12):
 
@@ -336,7 +339,7 @@ Aturan impor (X-7 dan X-12):
 | X-9 | Tanggal terbaca sebagai `dd/MM/yyyy`, `yyyy-MM-dd`, teks berbulan (`20 Okt 2026`), atau seri Excel. Nominal terbaca dengan pemisah ribuan titik dan desimal koma. Baris tanpa tanggal atau bernominal nol dilewati dan dihitung. | `[★]` |
 | X-10 | Setiap nama rekening di berkas dipetakan ke rekening di aplikasi ini; baris tanpa rekening memakai satu rekening tujuan pilihan. | `[★]` |
 | X-11 | Impor **tidak** menaikkan penghitung saran judul/kategori — seratus baris lama bukan bukti judul itu sering dipakai sekarang. Pemakaian rekening tetap naik sekali per rekening. | `[★]` |
-| X-12 | **Impor JSON dari HP**: selain `.xlsx`, Pengaturan → Impor dari Sepran menerima `.json` dengan `wallet_balances` (nama dan saldo akhir) dan `transactions` (`date`, `time` opsional, `type` `expense`/`income`/`transfer`, `amount`, `title`, `category`, `wallet`, `counter_wallet` untuk transfer). | `[★]` saldo akhir ikut terbawa, tidak perlu koreksi manual |
+| X-12 | **Impor JSON dari HP**: selain `.xlsx`, Pengaturan → Impor dari aplikasi lama menerima `.json` dengan `wallet_balances` (nama dan saldo akhir) dan `transactions` (`date`, `time` opsional, `type` `expense`/`income`/`transfer`, `amount`, `title`, `category`, `wallet`, `counter_wallet` untuk transfer). | `[★]` saldo akhir ikut terbawa, tidak perlu koreksi manual |
 | X-13 | Saldo pada `wallet_balances` boleh berupa teks desimal dan dibulatkan ke rupiah utuh. **Saldo awal** tiap rekening = saldo target dikurangi jumlah mutasi bertanda rekening itu; pindah saldo mengurangi asal dan menambah tujuan. Dengan begitu saldo akhir sesudah impor sama dengan target. | `[★]` |
 | X-14 | Setiap rekening di berkas dipetakan ke rekening lama **atau** dibuat baru (bawaan: buat baru dengan saldo awal hasil hitung; bila nama itu sudah ada, rekening lama yang dipilih supaya tidak bentrok). Saldo awal rekening lama tidak diubah. Nama rekening dibandingkan tanpa memandang besar-kecil huruf. | `[★]` |
 | X-15 | Pratinjau JSON menampilkan jumlah transaksi, rentang tanggal, pemasukan, pengeluaran, jumlah transfer, serta per rekening: saldo target, saldo awal hitung, dan jumlah transaksi. Baris tidak valid dilewati dan dihitung; transfer tanpa rekening tujuan yang berbeda ditolak. Seluruh impor berada dalam **satu transaksi basis data**; kedua baris transfer masuk dengan `transfer_group_id` unik. | `[★]` aman untuk berkas besar |
@@ -359,30 +362,30 @@ Aturan impor (X-7 dan X-12):
 
 ### 5.12 Pengaturan
 
-**Isi menu Setting, persis seperti terlihat di layar. Hanya delapan butir:**
+**Isi menu Setting di versi ini. Butir yang belum bisa dipakai tidak ditampilkan:**
 
-1. Pulihkan Pembayaran Sebelumnya
-2. Hapus Iklan
-3. Tampilkan Angka Desimal — sakelar, dengan contoh format `10.000,00`
-4. Backup dan Restore Data
-5. Hapus Semua Data
-6. Pengingat
-7. Warna Tema
-8. Bahasa/Language
+1. Tampilkan Angka Desimal — sakelar, dengan contoh format `10.000,00`
+2. Impor dari aplikasi lama
+3. Notifikasi Otomatis
+4. Hapus Semua Data
+5. Pengingat
+6. Warna Tema
+7. Bahasa/Language
+8. Sinkronisasi & Akun — hanya tampil bila build membawa kredensial Supabase (§5.16)
 
 | Kode | Aturan | Sumber |
 | --- | --- | --- |
-| ST-1 | Menu Setting berisi **tepat delapan butir** di atas, tidak lebih. | `[x]` |
-| ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Fitur ini belum dirilis ke antarmuka Sepran. | `[x]` |
+| ST-1 | Menu Setting hanya menampilkan butir yang sudah bisa dipakai. **Pulihkan Pembayaran Sebelumnya**, **Hapus Iklan**, dan **Backup dan Restore Data** belum tersedia sehingga tidak ditampilkan. | `[★]` |
+| ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Fitur ini belum dirilis ke antarmuka aplikasi lama. | `[x]` |
 | ST-3 | **Tampilkan Angka Desimal** berupa sakelar dan **aktif secara bawaan**. Format angka: ribuan dipisah **titik**, desimal dipisah **koma**, dua angka di belakang koma. | `[x]` |
 | ST-4 | **Warna Tema**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih juga saat pertama membuka aplikasi. | `[x]` |
-| ST-5 | **Bahasa**: Indonesia, Inggris, Thailand. | `[x]` |
+| ST-5 | **Bahasa**: Indonesia, Inggris. | `[★]` Bahasa Thailand dihapus |
 | ST-6 | **Pengingat**: aktifkan + pilih jam ("Kapan"). | `[x]` |
 | ST-7 | Tidak ada "Beri penilaian" maupun "Ikuti kami" di daftar Setting. | `[x]` |
 | ST-8 | Tidak ada pengaturan awal minggu, format tanggal, atau mata uang utama. | `[x]` |
-| ST-9 | **Kita tetap sediakan PIN** meski Sepran tidak punya. Mengunci aplikasi keuangan adalah kebutuhan nyata, dan ongkosnya murah. | `[★]` |
+| ST-9 | **Kita tetap sediakan PIN** meski aplikasi lama tidak punya. Mengunci aplikasi keuangan adalah kebutuhan nyata, dan ongkosnya murah. | `[★]` |
 | ST-10 | Menu Pengaturan dibuka lewat **ikon roda gigi di kiri atas header**, bukan tab bawah. Tab bawah: Transaksi, Rekening, Rekap, Hutang, **Anggaran**. | `[★]` |
-| ST-11 | Selain delapan butir Sepran, halaman Pengaturan memuat tambahan kita: **Sinkronisasi & Akun** (§5.16), **Notifikasi Otomatis** (§5.14), dan impor dari Sepran. Tambahan diletakkan terpisah agar paritas tetap mudah diperiksa. | `[★]` |
+| ST-11 | **Sinkronisasi & Akun** (§5.16) hanya tampil di Pengaturan bila build membawa kredensial Supabase; pada build tanpa kredensial menu itu tidak ditampilkan. | `[★]` |
 
 ### 5.13 Onboarding, Iklan, dan Versi Pro
 
@@ -392,7 +395,7 @@ Aturan impor (X-7 dan X-12):
 | O-2 | Setelah itu, diminta mengizinkan notifikasi, dengan penjelasan: "Izinkan notifikasi untuk mendapatkan pengingat harian". Ada tombol **Izinkan** dan **Tidak**. | `[x]` |
 | O-3 | Ada tur pengenalan antarmuka. | `[x]` |
 | O-4 | Iklan: app-open ad (saat membuka aplikasi), banner, dan collapsible banner. | `[x]` |
-| O-5 | Versi Pro menghapus iklan dan membuka ekspor Excel/PDF serta backup. Teksnya: "Beralih ke SepranPro!". | `[x]` |
+| O-5 | Versi Pro menghapus iklan dan membuka ekspor Excel/PDF serta backup. Teksnya: "Beralih ke aplikasi lama Pro!". | `[x]` |
 | O-6 | Ada program referral: bagikan tautan, 5 orang menginstal, dapat Pro gratis. | `[x]` |
 | O-7 | Ada pemulihan pembelian sebelumnya. | `[x]` |
 | O-8 | Ada paksa pembaruan versi lewat konfigurasi jarak jauh, dengan judul "Waktunya Update". | `[x]` |
@@ -400,7 +403,7 @@ Aturan impor (X-7 dan X-12):
 
 ### 5.14 Auto-Capture Transaksi dari Notifikasi (Android)
 
-Fitur ini **tidak ada di Sepran**. Tujuannya mengurangi pekerjaan mengetik:
+Fitur ini **tidak ada di aplikasi lama**. Tujuannya mengurangi pekerjaan mengetik:
 notifikasi pembayaran dari bank atau dompet digital diubah menjadi **draft**
 yang tetap harus dikonfirmasi pengguna. Tidak ada transaksi yang ditulis
 otomatis.
@@ -437,7 +440,7 @@ perangkat uji, sehingga contoh teksnya baru diuji lewat unit test parser.
 
 ### 5.16 Sinkronisasi Opsional (Supabase + Google)
 
-Fitur ini **tidak ada di Sepran**. Sifatnya tambahan: aplikasi tetap 100% lokal
+Fitur ini **tidak ada di aplikasi lama**. Sifatnya tambahan: aplikasi tetap 100% lokal
 dan tidak meminta akun. Login Google hanya menambahkan salinan cloud agar data
 yang sama bisa dibuka di perangkat lain dan di versi web.
 
@@ -447,7 +450,7 @@ yang sama bisa dibuka di perangkat lain dan di versi web.
 | SY-2 | Kredensial Supabase diberikan saat membangun aplikasi (`--dart-define=SUPABASE_URL`, `--dart-define=SUPABASE_ANON_KEY`). Tidak ada kunci di dalam kode. Build tanpa kredensial menampilkan "belum aktif di build ini". | `[★]` |
 | SY-3 | Login memakai OAuth Google lewat Supabase dengan alur PKCE. Di Android/iOS halaman login dibuka di peramban dan kembali lewat skema `io.supabase.spendly://login-callback`; di web kembali ke asal halaman. | `[★]` |
 | SY-4 | Sinkronisasi dua arah, dipicu manual dari halaman Sinkronisasi. Tidak ada sinkronisasi latar diam-diam. | `[★]` |
-| SY-5 | Tabel yang disinkronkan: `wallets`, `debts`, `budgets`, `budget_categories`, `custom_reports`, `transactions`, `debt_entries`. `app_settings` tidak ikut (pilihan perangkat), begitu pula draft notifikasi (hanya milik ponsel yang menerimanya). | `[★]` |
+| SY-5 | Tabel yang disinkronkan: `wallets`, `debts`, `budgets`, `budget_categories`, `transactions`, `debt_entries`. `app_settings` tidak ikut (pilihan perangkat), begitu pula draft notifikasi (hanya milik ponsel yang menerimanya). | `[★]` |
 | SY-6 | Tarik dan kirim bersifat inkremental memakai penanda `updated_at` per tabel yang disimpan di `app_settings`, dengan tumpang tindih 120 detik untuk jam perangkat yang sedikit mundur. | `[★]` |
 | SY-7 | Konflik diselesaikan **last write wins** menurut `updated_at`: versi cloud hanya menimpa baris lokal bila lebih baru. Penghapusan tetap hapus lunak, sehingga `deleted_at` ikut tersinkron. | `[★]` |
 | SY-8 | Bila perangkat ini terakhir disinkronkan dengan akun Google lain, data **tidak** digabung diam-diam. Pengguna diminta memilih "Pakai akun ini" (data lokal diunggah ke akun baru) atau keluar. | `[★]` |
@@ -503,7 +506,7 @@ pulihkan), lalu bandingkan saldo hasil rumus ulang dengan saldo berjalan.
 | Kasus | Perilaku yang diharapkan |
 | --- | --- |
 | Menghapus rekening yang dipakai Pindah Saldo | Ditolak, arahkan pengguna ke daftar transaksi. |
-| Menghapus rekening yang dipakai Koreksi Saldo | Sepran mengizinkan (cascade) dan ikut menghapus koreksinya. **Kita tolak juga**, demi konsistensi dengan INV-5. `[★]` |
+| Menghapus rekening yang dipakai Koreksi Saldo | aplikasi lama mengizinkan (cascade) dan ikut menghapus koreksinya. **Kita tolak juga**, demi konsistensi dengan INV-5. `[★]` |
 | Menghapus rekening default | Ditolak tanpa syarat. |
 | Nama rekening sama | Ditolak: "Nama Rekening sudah digunakan". |
 | Pindah Saldo dengan asal = tujuan | Ditolak. |
@@ -532,19 +535,19 @@ pulihkan), lalu bandingkan saldo hasil rumus ulang dengan saldo berjalan.
 
 ## 10. Yang sengaja TIDAK dibangun
 
-Sepran tidak punya ini. Jangan bangun bila tujuanmu paritas.
+Aplikasi lama tidak punya ini. Jangan bangun bila tujuanmu paritas.
 
 - Transaksi berulang / terjadwal
 - Tujuan tabungan
 - Tag
 - Lampiran foto atau struk
-- Subkategori (kategori Sepran datar)
+- Subkategori (kategori aplikasi lama datar)
 - Kalender transaksi
 - Multi mata uang di antarmuka
 - Tanggal jatuh tempo pada hutang
-- Impor dari CSV atau berkas lain selain Excel dan JSON Sepran
+- Impor dari CSV atau berkas lain selain Excel dan JSON aplikasi lama
 
-Tambahan yang juga kita tunda meski Sepran punya: iklan dan referral. Akun awan
+Tambahan yang juga kita tunda meski aplikasi lama punya: iklan dan referral. Akun awan
 kini **opsional** (§5.16): aplikasi tetap berjalan penuh tanpanya, dan data
 lokal tidak pernah diunggah tanpa tindakan pengguna.
 
@@ -556,8 +559,8 @@ Diisi setelah paritas MVP tercapai. Kandidat yang relevan dengan temuan:
 
 - Pencarian yang lebih kuat (judul dan kategori sudah; rentang nominal dan tanggal belum).
 - Ekspor Excel/PDF gratis tanpa batas — **sudah ada** (§5.10).
-- Impor satu arah dari Sepran lewat berkas Excel — **sudah ada** (X-7).
-- Impor satu arah dari HP Sepran lewat berkas JSON, lengkap dengan saldo tiap rekening — **sudah ada** (X-12).
+- Impor satu arah dari aplikasi lama lewat berkas Excel — **sudah ada** (X-7).
+- Impor satu arah dari HP aplikasi lama lewat berkas JSON, lengkap dengan saldo tiap rekening — **sudah ada** (X-12).
 - **Auto-capture transaksi dari notifikasi Android** untuk BCA, Livin Mandiri, BRImo, GoPay, OVO, DANA, ShopeePay, dan blu — **sudah ada** (§5.14).
 - **Sinkronisasi opsional ke cloud dengan login Google** dan versi web yang memakai akun yang sama — **sudah ada** (§5.16).
 - Ringkasan bulanan otomatis yang dikirim sebagai notifikasi di akhir bulan.
@@ -574,7 +577,7 @@ Diisi setelah paritas MVP tercapai. Kandidat yang relevan dengan temuan:
 - [x] Anggaran per kategori berjalan dengan periode mingguan/bulanan dan sisa dari pengeluaran nyata (§5.7).
 - [ ] Riwayat dan pencarian berjalan.
 - [ ] Ekspor Excel dan PDF berjalan dan gratis.
-- [ ] Impor dari Sepran berjalan lewat berkas Excel dan JSON.
+- [ ] Impor dari aplikasi lama berjalan lewat berkas Excel dan JSON.
 - [ ] Backup dan pemulihan lokal berjalan.
 - [ ] Pengaturan 5.12 berjalan, termasuk empat tema, tiga bahasa, PIN, dan pengingat.
 - [ ] Seluruh invarian §6 punya test otomatis yang lulus.
@@ -617,13 +620,13 @@ Beberapa butir sudah terjawab dari tangkapan layar. Sisanya masih terbuka.
 | 9 | Sel ketiga pada ringkasan detail hutang | H-14 | Tangkapan layar catatan hutang yang punya entri di kedua arah |
 | 10 | Arti Tanggal Mulai selain 1 | L-7b | Tangkapan layar Konfigurasi Rekap dengan nilai bukan 1 |
 
-Untuk butir 5 dan 8: masukkan data uji terkontrol ke Sepran (nominal kecil),
+Untuk butir 5 dan 8: masukkan data uji terkontrol ke aplikasi lama (nominal kecil),
 lalu hitung sendiri hasil yang seharusnya. Bila angkanya sama dengan yang
 ditampilkan, aturannya sudah benar. Untuk sisanya, tangkapan layar sudah cukup.
 
 ---
 
-## 14. Lampiran: skema asli Sepran
+## 14. Lampiran: skema asli aplikasi lama
 
 Untuk rujukan. Rancangan tabel versi kita ada di `docs/DATA-MODEL.md`.
 

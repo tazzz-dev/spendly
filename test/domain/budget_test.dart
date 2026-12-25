@@ -46,6 +46,7 @@ void main() {
   group('BudgetProgress', () {
     const budget = CategoryBudget(
       id: 'b1',
+      title: 'Anggaran Transportasi',
       categories: ['Transportasi'],
       period: BudgetPeriod.weekly,
       amount: 500000,
@@ -87,6 +88,75 @@ void main() {
       expect(progress.remaining, -50000);
       expect(progress.isOver, isTrue);
       expect(progress.progress, 1.0);
+    });
+  });
+
+  group('groupBudgetLinesByPeriod', () {
+    const lines = [
+      BudgetLine(id: 'a', amount: 10000, date: '2026-12-04'),
+      BudgetLine(id: 'b', amount: 25000, date: '2026-12-01'),
+      BudgetLine(id: 'c', amount: 5000, date: '2026-11-25'),
+    ];
+
+    test('mingguan memisah minggu dan menaruh terbaru di atas', () {
+      final groups = groupBudgetLinesByPeriod(lines, BudgetPeriod.weekly);
+
+      expect(groups, hasLength(2));
+      expect(groups.first.range.label, '30 Nov – 6 Des 2026');
+      expect(groups.first.lines.map((line) => line.id), ['a', 'b']);
+      expect(groups.first.total, 35000);
+      expect(groups.last.range.label, '23–29 Nov 2026');
+      expect(groups.last.lines.single.id, 'c');
+      expect(groups.last.total, 5000);
+    });
+
+    test('bulanan menggabungkan tanggal dalam bulan yang sama', () {
+      final groups = groupBudgetLinesByPeriod(
+        const [
+          BudgetLine(id: 'a', amount: 10000, date: '2026-12-04'),
+          BudgetLine(id: 'b', amount: 25000, date: '2026-12-01'),
+        ],
+        BudgetPeriod.monthly,
+      );
+
+      expect(groups, hasLength(1));
+      expect(groups.single.range.label, '1–31 Des 2026');
+      expect(groups.single.total, 35000);
+    });
+
+    test('tanpa transaksi tidak menghasilkan grup', () {
+      expect(
+        groupBudgetLinesByPeriod(const [], BudgetPeriod.weekly),
+        isEmpty,
+      );
+    });
+  });
+
+  group('CategoryBudget.displayTitle', () {
+    const base = CategoryBudget(
+      id: 'b1',
+      title: 'Belanja Mingguan',
+      categories: ['Makan', 'Transportasi'],
+      period: BudgetPeriod.weekly,
+      amount: 500000,
+      warnPercent: 80,
+    );
+
+    test('memakai judul bila terisi', () {
+      expect(base.displayTitle, 'Belanja Mingguan');
+      expect(base.label, 'Makan + Transportasi');
+    });
+
+    test('jatuh ke label kategori bila judul kosong', () {
+      const legacy = CategoryBudget(
+        id: 'b2',
+        title: '   ',
+        categories: ['Makan', 'Transportasi'],
+        period: BudgetPeriod.weekly,
+        amount: 500000,
+        warnPercent: 80,
+      );
+      expect(legacy.displayTitle, 'Makan + Transportasi');
     });
   });
 

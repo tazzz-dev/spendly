@@ -18,6 +18,7 @@ class BudgetFormScreen extends ConsumerStatefulWidget {
 
 class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _title;
   late final TextEditingController _amount;
   late Set<String> _selected;
   late BudgetPeriod _period;
@@ -30,6 +31,7 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
   void initState() {
     super.initState();
     _selected = {...?widget.budget?.categories};
+    _title = TextEditingController(text: widget.budget?.title ?? '');
     _amount = TextEditingController(
       text: widget.budget == null
           ? ''
@@ -40,6 +42,7 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
 
   @override
   void dispose() {
+    _title.dispose();
     _amount.dispose();
     super.dispose();
   }
@@ -67,6 +70,20 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            TextFormField(
+              key: const Key('budget_title'),
+              controller: _title,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Judul',
+                hintText: 'Contoh: Belanja mingguan',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? 'Judul wajib diisi.' : null,
+            ),
+            const SizedBox(height: 20),
             InkWell(
               key: const Key('budget_category_box'),
               onTap: _busy ? null : () => _pickCategories(options),
@@ -208,6 +225,7 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
     try {
       await repository.save(
         id: widget.budget?.id,
+        title: _title.text.trim(),
         categories: _selected.toList(),
         period: _period,
         amount: amount,
@@ -259,7 +277,7 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
     try {
       await repository.softDelete(widget.budget!.id);
       if (!mounted) return;
-      navigator.pop();
+      navigator.pop(true);
     } catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);

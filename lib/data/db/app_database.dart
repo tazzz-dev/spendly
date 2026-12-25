@@ -18,7 +18,6 @@ part 'app_database.g.dart';
     DebtEntries,
     Budgets,
     BudgetCategories,
-    CustomReports,
     AppSettings,
     SchemaMigrations,
     NotificationDrafts,
@@ -36,7 +35,9 @@ class AppDatabase extends _$AppDatabase {
   /// - 2: kolom target pada `debts` (USULAN-HUTANG-TARGET §2.2).
   /// - 3: draft notifikasi dan pemetaan rekening (Auto-Capture Notifikasi).
   /// - 4: kategori jamak untuk anggaran (`budget_categories`).
-  static const int currentSchemaVersion = 4;
+  /// - 5: judul anggaran (`budgets.title`).
+  /// - 6: rekap kustom tersimpan dibuang; jendela Custom adalah setelan.
+  static const int currentSchemaVersion = 6;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -126,6 +127,33 @@ class AppDatabase extends _$AppDatabase {
           'INSERT OR IGNORE INTO schema_migrations (version, applied_at) '
           'VALUES (?, ?)',
           [4, DateTime.now().millisecondsSinceEpoch],
+        );
+      }
+
+      // v4 → v5: judul anggaran. Baris lama memakai ringkasan kategori lama
+      // supaya tidak ada anggaran tanpa judul.
+      if (from < 5) {
+        await customStatement(
+          "ALTER TABLE budgets ADD COLUMN title TEXT NOT NULL DEFAULT ''",
+        );
+        await customStatement(
+          "UPDATE budgets SET title = category WHERE TRIM(title) = ''",
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO schema_migrations (version, applied_at) '
+          'VALUES (?, ?)',
+          [5, DateTime.now().millisecondsSinceEpoch],
+        );
+      }
+
+      // v5 → v6: rekap kustom tersimpan diganti tab Custom berjendela. Tabel
+      // lamanya dibuang; transaksi dan anggaran tidak disentuh.
+      if (from < 6) {
+        await customStatement('DROP TABLE IF EXISTS custom_reports');
+        await customStatement(
+          'INSERT OR IGNORE INTO schema_migrations (version, applied_at) '
+          'VALUES (?, ?)',
+          [6, DateTime.now().millisecondsSinceEpoch],
         );
       }
     },

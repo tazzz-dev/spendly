@@ -13,9 +13,9 @@ import 'transaction_visuals.dart';
 /// Halaman **Detail Transaksi**: seluruh isi satu catatan terlihat di sini,
 /// dengan pensil untuk mengubah dan tempat sampah untuk menghapus.
 ///
-/// Susunannya mengikuti Sepran: lingkaran ikon berwarna di tengah, sebutan jenis
-/// dalam huruf besar, nominal besar, tanggal dan jam, lalu kartu berisi
-/// rekening, judul, kategori, dan keterangan.
+/// Susunannya mengikuti aplikasi lama: lingkaran ikon berwarna di tengah,
+/// sebutan jenis dalam huruf besar, nominal besar, tanggal dan jam, lalu
+/// kartu berisi rekening, judul, kategori, dan keterangan.
 ///
 /// Menghapus di sini **mengembalikan keadaan sebelumnya**: saldo rekening dan
 /// seluruh rekap dihitung ulang dari baris yang tersisa, jadi dampak catatan itu
@@ -164,7 +164,7 @@ class _TransactionDetailScreenState
     );
   }
 
-  /// Warna kepala halaman. Sepran mewarnai jenis dan nominalnya sekaligus:
+  /// Warna kepala halaman. Aplikasi lama mewarnai jenis dan nominalnya sekaligus:
   /// pengeluaran merah, pemasukan hijau, pindah dan koreksi abu-abu.
   static Color _headerColor(TxKind kind) => switch (kind) {
     TxKind.income => TxColors.positive,
@@ -310,7 +310,7 @@ class _TransactionDetailScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        // SPEC T-7: pesan konfirmasi Sepran, disalin apa adanya.
+        // SPEC T-7: pesan konfirmasi aplikasi lama, disalin apa adanya.
         content: const Text('Apakah Anda yakin akan menghapus transaksi ini?'),
         actions: [
           TextButton(
@@ -372,7 +372,7 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  /// Kategori ditampilkan sebagai lencana, bukan teks biasa — seperti Sepran.
+  /// Kategori ditampilkan sebagai lencana, bukan teks biasa — seperti aplikasi lama.
   final bool chip;
 
   @override

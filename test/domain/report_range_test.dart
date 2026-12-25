@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:pencatatan_keuangan/domain/report_range.dart';
-import 'package:pencatatan_keuangan/domain/report_rules.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('id_ID'));
@@ -123,6 +122,7 @@ void main() {
     });
   });
 
+
   group('label', () {
     test('siklus awal bulan memakai nama bulan', () {
       expect(ReportRange.monthOf('2026-10-18').label, 'Okt 2026');
@@ -134,49 +134,15 @@ void main() {
     });
   });
 
-  group('ReportRules.validateCustom (SPEC L-8)', () {
-    test('nama wajib diisi', () {
-      expect(
-        ReportRules.validateCustom(
-          name: '  ',
-          start: '2026-10-01',
-          end: '2026-10-31',
-        ),
-        ReportRules.customNameRequired,
-      );
+  group('compactLabel', () {
+    test('dalam satu bulan', () {
+      const range = ReportRange(start: '2026-12-07', end: '2026-12-13');
+      expect(range.compactLabel, '7–13 Des 2026');
     });
 
-    test('tanggal akhir lebih kecil dari tanggal awal ditolak', () {
-      expect(
-        ReportRules.validateCustom(
-          name: 'Liburan',
-          start: '2026-10-31',
-          end: '2026-10-01',
-        ),
-        ReportRules.customRangeInvalid,
-      );
-    });
-
-    test('tanggal akhir sama dengan tanggal awal diterima', () {
-      expect(
-        ReportRules.validateCustom(
-          name: 'Liburan',
-          start: '2026-10-01',
-          end: '2026-10-01',
-        ),
-        isNull,
-      );
-    });
-
-    test('nama kepanjangan ditolak', () {
-      expect(
-        ReportRules.validateCustom(
-          name: 'a' * (ReportRules.maxCustomNameLength + 1),
-          start: '2026-10-01',
-          end: '2026-10-31',
-        ),
-        ReportRules.customNameTooLong,
-      );
+    test('melintasi bulan dan tahun', () {
+      const range = ReportRange(start: '2026-12-28', end: '2027-01-03');
+      expect(range.compactLabel, '28 Des – 3 Jan 2027');
     });
   });
 }

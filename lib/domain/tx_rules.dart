@@ -4,8 +4,8 @@
 
 /// Validasi form transaksi.
 ///
-/// Pesan Sepran disalin apa adanya supaya paritas terjaga: pengguna yang
-/// berpindah dari Sepran menemui kalimat yang sama.
+/// Pesan aplikasi lama disalin apa adanya supaya paritas terjaga: pengguna yang
+/// berpindah dari aplikasi lama menemui kalimat yang sama.
 class TransactionRules {
   const TransactionRules._();
 
@@ -33,7 +33,7 @@ class TransactionRules {
 
   static const String tooLong = 'Teksnya terlalu panjang.';
 
-  /// Batas panjang, keputusan kita. Bukan tiruan Sepran: hanya pagar supaya
+  /// Batas panjang, keputusan kita. Bukan tiruan aplikasi lama: hanya pagar supaya
   /// tata letak daftar tidak rusak. Judul dan kategori sengaja pendek karena
   /// keduanya ditampilkan di baris yang sama.
   static const int maxTitleLength = 60;
@@ -70,7 +70,7 @@ class TransactionRules {
 
   /// Urutan prioritas pesan untuk form pemasukan dan pengeluaran.
   ///
-  /// Sepran menampilkan **satu** kalimat untuk keempat field wajib sekaligus
+  /// Aplikasi lama menampilkan **satu** kalimat untuk keempat field wajib sekaligus
   /// (SPEC T-1). Karena itu, bila ada yang kosong, pesan gabungan itulah yang
   /// dikembalikan — bukan pesan per field. Baru setelah keempatnya terisi,
   /// galat yang lebih rinci (misalnya jumlah nol) ditampilkan.
@@ -171,7 +171,7 @@ class SuggestionRules {
   const SuggestionRules._();
 
   /// Berapa lama saran bertahan sebelum dibersihkan otomatis.
-  /// SPEC C-10: angka asli Sepran belum terbaca; kita tetapkan 30 hari.
+  /// SPEC C-10: angka asli aplikasi lama belum terbaca; kita tetapkan 30 hari.
   static const int expiryDays = 30;
 
   /// Berapa saran yang ditampilkan di bawah field saat pengguna mengetik.

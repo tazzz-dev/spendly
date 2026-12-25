@@ -40,7 +40,9 @@ class SuggestionChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final suggestions = ref.watch(
-      suggestionsProvider(SuggestionQuery(type: type, kind: kind)),
+      suggestionsProvider(
+        SuggestionQuery(type: type, kind: kind, query: query),
+      ),
     );
 
     final names = <String>[

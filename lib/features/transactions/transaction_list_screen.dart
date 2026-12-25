@@ -47,7 +47,7 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
     final money = ref.watch(moneyFormatProvider);
 
     return Scaffold(
-      // Dua ikon kanan atas, seperti Sepran: ekspor (SPEC X-1) dan riwayat
+      // Dua ikon kanan atas, seperti aplikasi lama: ekspor (SPEC X-1) dan riwayat
       // (SPEC F-1). Bilah judul dibuat di sini, bukan di kerangka, karena
       // hanya tab ini yang memerlukannya.
       appBar: AppBar(
@@ -86,29 +86,46 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
               onSelected: (value) => setState(() => _walletFilterId = value),
             ),
           Expanded(
-            child: entries.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('Gagal membaca transaksi: $error'),
-                ),
-              ),
-              data: (rows) {
-                final visible = _walletFilterId == null
-                    ? rows
-                    : rows
-                          .where((entry) => entry.walletId == _walletFilterId)
-                          .toList(growable: false);
-                return _DayBody(
-                  entries: visible,
-                  money: money,
-                  onTap: _openDetail,
-                  emptyLabel: _walletFilterId == null
-                      ? 'Belum ada transaksi'
-                      : 'Tidak ada transaksi di dompet ini',
-                );
+            // SPEC T-12: selain tombol kurung, geser daftar ke kiri/kanan
+            // juga memindah hari. Hanya isi daftar yang menangkap geseran
+            // horizontal supaya bilah filter dompet tetap bisa digeser.
+            child: GestureDetector(
+              key: const Key('day_swipe_area'),
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                // Ambang kecepatan: geseran pelan dianggap gerakan daftar,
+                // bukan perintah pindah hari.
+                if (velocity > 200) {
+                  _shiftDay(-1);
+                } else if (velocity < -200) {
+                  _shiftDay(1);
+                }
               },
+              child: entries.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text('Gagal membaca transaksi: $error'),
+                  ),
+                ),
+                data: (rows) {
+                  final visible = _walletFilterId == null
+                      ? rows
+                      : rows
+                            .where((entry) => entry.walletId == _walletFilterId)
+                            .toList(growable: false);
+                  return _DayBody(
+                    entries: visible,
+                    money: money,
+                    onTap: _openDetail,
+                    emptyLabel: _walletFilterId == null
+                        ? 'Belum ada transaksi'
+                        : 'Tidak ada transaksi di dompet ini',
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -326,7 +343,7 @@ class _SummaryCard extends StatelessWidget {
             _SummaryCell(
               label: 'Pemasukan',
               value: money.rupiah(summary.income),
-              // SPEC T-12: kolom Pemasukan hijau, sama seperti Sepran.
+              // SPEC T-12: kolom Pemasukan hijau, sama seperti aplikasi lama.
               color: TxColors.positive,
             ),
             _SummaryCell(
@@ -395,7 +412,7 @@ class _EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = TxColors.of(entry.kind);
-    // Nominal mengikuti Sepran: positif hijau, negatif ikut warna teks.
+    // Nominal mengikuti aplikasi lama: positif hijau, negatif ikut warna teks.
     final amountColor = TxColors.amountOf(entry.kind);
 
     return ListTile(

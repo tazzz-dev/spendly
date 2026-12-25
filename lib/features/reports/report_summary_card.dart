@@ -11,7 +11,7 @@ import '../transactions/tx_visuals.dart';
 /// terbaru — SPEC L-1b.
 ///
 /// [showBalances] menambahkan Saldo Awal, Saldo Akhir, dan Sisa Saldo. Ketiganya
-/// tidak muncul di kartu bulanan Sepran (SPEC L-1c), tetapi dipakai tab
+/// tidak muncul di kartu bulanan aplikasi lama (SPEC L-1c), tetapi dipakai tab
 /// Realtime.
 class ReportSummaryCard extends StatelessWidget {
   const ReportSummaryCard({
@@ -76,8 +76,8 @@ class ReportSummaryCard extends StatelessWidget {
                 ),
                 const Divider(height: 17),
               ],
-              // Sepran menampilkan Pengeluaran tanpa tanda, sementara Pemasukan
-              // diberi tanda `+`. Kita mengikuti keduanya apa adanya.
+              // Aplikasi lama menampilkan Pengeluaran tanpa tanda, sementara
+              // Pemasukan diberi tanda `+`. Kita mengikuti keduanya apa adanya.
               _Row(label: 'Pengeluaran', value: money.rupiah(summary.expense)),
               _Row(
                 label: 'Pemasukan',

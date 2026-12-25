@@ -48,7 +48,7 @@ dependencies:
   file_picker: ^13.1.0
 
   # Lokalisasi bawaan Flutter (gen-l10n + GlobalMaterialLocalizations).
-  # Menggantikan easy_localization milik Sepran. SPEC G-7, RENCANA-BUILD §1.
+  # Menggantikan easy_localization milik aplikasi lama. SPEC G-7, RENCANA-BUILD §1.
   flutter_localizations:
     sdk: flutter
 

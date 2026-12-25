@@ -2522,7 +2522,7 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, Debt> {
 class Debt extends DataClass implements Insertable<Debt> {
   final String id;
 
-  /// Nama orang atau keperluan. Sepran memakai kolom `nama`. Lihat SPEC H-5.
+  /// Nama orang atau keperluan. Aplikasi lama memakai kolom `nama`. Lihat SPEC H-5.
   final String partyName;
   final String? phone;
   final String date;
@@ -3550,6 +3550,15 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _categoryMeta = const VerificationMeta(
     'category',
   );
@@ -3649,6 +3658,7 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    title,
     category,
     period,
     amount,
@@ -3675,6 +3685,14 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
     }
     if (data.containsKey('category')) {
       context.handle(
@@ -3756,6 +3774,10 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -3804,6 +3826,9 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
 class Budget extends DataClass implements Insertable<Budget> {
   final String id;
 
+  /// Judul bebas yang ditampilkan di kartu dan halaman riwayat.
+  final String title;
+
   /// Nama kategori sebagai teks, selaras dengan `transactions.category`.
   final String category;
 
@@ -3818,6 +3843,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   final int updatedAt;
   const Budget({
     required this.id,
+    required this.title,
     required this.category,
     required this.period,
     required this.amount,
@@ -3832,6 +3858,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
     map['category'] = Variable<String>(category);
     map['period'] = Variable<String>(period);
     map['amount'] = Variable<int>(amount);
@@ -3853,6 +3880,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   BudgetsCompanion toCompanion(bool nullToAbsent) {
     return BudgetsCompanion(
       id: Value(id),
+      title: Value(title),
       category: Value(category),
       period: Value(period),
       amount: Value(amount),
@@ -3878,6 +3906,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Budget(
       id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
       category: serializer.fromJson<String>(json['category']),
       period: serializer.fromJson<String>(json['period']),
       amount: serializer.fromJson<int>(json['amount']),
@@ -3894,6 +3923,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
       'category': serializer.toJson<String>(category),
       'period': serializer.toJson<String>(period),
       'amount': serializer.toJson<int>(amount),
@@ -3908,6 +3938,7 @@ class Budget extends DataClass implements Insertable<Budget> {
 
   Budget copyWith({
     String? id,
+    String? title,
     String? category,
     String? period,
     int? amount,
@@ -3919,6 +3950,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     int? updatedAt,
   }) => Budget(
     id: id ?? this.id,
+    title: title ?? this.title,
     category: category ?? this.category,
     period: period ?? this.period,
     amount: amount ?? this.amount,
@@ -3932,6 +3964,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   Budget copyWithCompanion(BudgetsCompanion data) {
     return Budget(
       id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
       category: data.category.present ? data.category.value : this.category,
       period: data.period.present ? data.period.value : this.period,
       amount: data.amount.present ? data.amount.value : this.amount,
@@ -3950,6 +3983,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   String toString() {
     return (StringBuffer('Budget(')
           ..write('id: $id, ')
+          ..write('title: $title, ')
           ..write('category: $category, ')
           ..write('period: $period, ')
           ..write('amount: $amount, ')
@@ -3966,6 +4000,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   @override
   int get hashCode => Object.hash(
     id,
+    title,
     category,
     period,
     amount,
@@ -3981,6 +4016,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       identical(this, other) ||
       (other is Budget &&
           other.id == this.id &&
+          other.title == this.title &&
           other.category == this.category &&
           other.period == this.period &&
           other.amount == this.amount &&
@@ -3994,6 +4030,7 @@ class Budget extends DataClass implements Insertable<Budget> {
 
 class BudgetsCompanion extends UpdateCompanion<Budget> {
   final Value<String> id;
+  final Value<String> title;
   final Value<String> category;
   final Value<String> period;
   final Value<int> amount;
@@ -4006,6 +4043,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   final Value<int> rowid;
   const BudgetsCompanion({
     this.id = const Value.absent(),
+    this.title = const Value.absent(),
     this.category = const Value.absent(),
     this.period = const Value.absent(),
     this.amount = const Value.absent(),
@@ -4019,6 +4057,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   });
   BudgetsCompanion.insert({
     required String id,
+    required String title,
     required String category,
     required String period,
     required int amount,
@@ -4030,6 +4069,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     required int updatedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       title = Value(title),
        category = Value(category),
        period = Value(period),
        amount = Value(amount),
@@ -4037,6 +4077,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
        updatedAt = Value(updatedAt);
   static Insertable<Budget> custom({
     Expression<String>? id,
+    Expression<String>? title,
     Expression<String>? category,
     Expression<String>? period,
     Expression<int>? amount,
@@ -4050,6 +4091,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (title != null) 'title': title,
       if (category != null) 'category': category,
       if (period != null) 'period': period,
       if (amount != null) 'amount': amount,
@@ -4065,6 +4107,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
 
   BudgetsCompanion copyWith({
     Value<String>? id,
+    Value<String>? title,
     Value<String>? category,
     Value<String>? period,
     Value<int>? amount,
@@ -4078,6 +4121,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   }) {
     return BudgetsCompanion(
       id: id ?? this.id,
+      title: title ?? this.title,
       category: category ?? this.category,
       period: period ?? this.period,
       amount: amount ?? this.amount,
@@ -4096,6 +4140,9 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
     }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
@@ -4134,6 +4181,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   String toString() {
     return (StringBuffer('BudgetsCompanion(')
           ..write('id: $id, ')
+          ..write('title: $title, ')
           ..write('category: $category, ')
           ..write('period: $period, ')
           ..write('amount: $amount, ')
@@ -4556,469 +4604,6 @@ class BudgetCategoriesCompanion extends UpdateCompanion<BudgetCategory> {
           ..write('id: $id, ')
           ..write('budgetId: $budgetId, ')
           ..write('category: $category, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $CustomReportsTable extends CustomReports
-    with TableInfo<$CustomReportsTable, CustomReport> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CustomReportsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _startDateMeta = const VerificationMeta(
-    'startDate',
-  );
-  @override
-  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
-    'start_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _endDateMeta = const VerificationMeta(
-    'endDate',
-  );
-  @override
-  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
-    'end_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    name,
-    startDate,
-    endDate,
-    deletedAt,
-    createdAt,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'custom_reports';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<CustomReport> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('start_date')) {
-      context.handle(
-        _startDateMeta,
-        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_startDateMeta);
-    }
-    if (data.containsKey('end_date')) {
-      context.handle(
-        _endDateMeta,
-        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_endDateMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  CustomReport map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CustomReport(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      startDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}start_date'],
-      )!,
-      endDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}end_date'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $CustomReportsTable createAlias(String alias) {
-    return $CustomReportsTable(attachedDatabase, alias);
-  }
-}
-
-class CustomReport extends DataClass implements Insertable<CustomReport> {
-  final String id;
-  final String name;
-  final String startDate;
-  final String endDate;
-  final int? deletedAt;
-  final int createdAt;
-  final int updatedAt;
-  const CustomReport({
-    required this.id,
-    required this.name,
-    required this.startDate,
-    required this.endDate,
-    this.deletedAt,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['name'] = Variable<String>(name);
-    map['start_date'] = Variable<String>(startDate);
-    map['end_date'] = Variable<String>(endDate);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
-    map['created_at'] = Variable<int>(createdAt);
-    map['updated_at'] = Variable<int>(updatedAt);
-    return map;
-  }
-
-  CustomReportsCompanion toCompanion(bool nullToAbsent) {
-    return CustomReportsCompanion(
-      id: Value(id),
-      name: Value(name),
-      startDate: Value(startDate),
-      endDate: Value(endDate),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory CustomReport.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CustomReport(
-      id: serializer.fromJson<String>(json['id']),
-      name: serializer.fromJson<String>(json['name']),
-      startDate: serializer.fromJson<String>(json['startDate']),
-      endDate: serializer.fromJson<String>(json['endDate']),
-      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
-      createdAt: serializer.fromJson<int>(json['createdAt']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'name': serializer.toJson<String>(name),
-      'startDate': serializer.toJson<String>(startDate),
-      'endDate': serializer.toJson<String>(endDate),
-      'deletedAt': serializer.toJson<int?>(deletedAt),
-      'createdAt': serializer.toJson<int>(createdAt),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-    };
-  }
-
-  CustomReport copyWith({
-    String? id,
-    String? name,
-    String? startDate,
-    String? endDate,
-    Value<int?> deletedAt = const Value.absent(),
-    int? createdAt,
-    int? updatedAt,
-  }) => CustomReport(
-    id: id ?? this.id,
-    name: name ?? this.name,
-    startDate: startDate ?? this.startDate,
-    endDate: endDate ?? this.endDate,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  CustomReport copyWithCompanion(CustomReportsCompanion data) {
-    return CustomReport(
-      id: data.id.present ? data.id.value : this.id,
-      name: data.name.present ? data.name.value : this.name,
-      startDate: data.startDate.present ? data.startDate.value : this.startDate,
-      endDate: data.endDate.present ? data.endDate.value : this.endDate,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CustomReport(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    name,
-    startDate,
-    endDate,
-    deletedAt,
-    createdAt,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CustomReport &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.startDate == this.startDate &&
-          other.endDate == this.endDate &&
-          other.deletedAt == this.deletedAt &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class CustomReportsCompanion extends UpdateCompanion<CustomReport> {
-  final Value<String> id;
-  final Value<String> name;
-  final Value<String> startDate;
-  final Value<String> endDate;
-  final Value<int?> deletedAt;
-  final Value<int> createdAt;
-  final Value<int> updatedAt;
-  final Value<int> rowid;
-  const CustomReportsCompanion({
-    this.id = const Value.absent(),
-    this.name = const Value.absent(),
-    this.startDate = const Value.absent(),
-    this.endDate = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CustomReportsCompanion.insert({
-    required String id,
-    required String name,
-    required String startDate,
-    required String endDate,
-    this.deletedAt = const Value.absent(),
-    required int createdAt,
-    required int updatedAt,
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       name = Value(name),
-       startDate = Value(startDate),
-       endDate = Value(endDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
-  static Insertable<CustomReport> custom({
-    Expression<String>? id,
-    Expression<String>? name,
-    Expression<String>? startDate,
-    Expression<String>? endDate,
-    Expression<int>? deletedAt,
-    Expression<int>? createdAt,
-    Expression<int>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (name != null) 'name': name,
-      if (startDate != null) 'start_date': startDate,
-      if (endDate != null) 'end_date': endDate,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CustomReportsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? name,
-    Value<String>? startDate,
-    Value<String>? endDate,
-    Value<int?>? deletedAt,
-    Value<int>? createdAt,
-    Value<int>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return CustomReportsCompanion(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
-      deletedAt: deletedAt ?? this.deletedAt,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (startDate.present) {
-      map['start_date'] = Variable<String>(startDate.value);
-    }
-    if (endDate.present) {
-      map['end_date'] = Variable<String>(endDate.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CustomReportsCompanion(')
-          ..write('id: $id, ')
-          ..write('name: $name, ')
-          ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -6882,7 +6467,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BudgetCategoriesTable budgetCategories = $BudgetCategoriesTable(
     this,
   );
-  late final $CustomReportsTable customReports = $CustomReportsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $SchemaMigrationsTable schemaMigrations = $SchemaMigrationsTable(
     this,
@@ -6903,7 +6487,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     debtEntries,
     budgets,
     budgetCategories,
-    customReports,
     appSettings,
     schemaMigrations,
     notificationDrafts,
@@ -9580,6 +9163,7 @@ typedef $$DebtEntriesTableProcessedTableManager =
     >;
 typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
   required String id,
+  required String title,
   required String category,
   required String period,
   required int amount,
@@ -9593,6 +9177,7 @@ typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
 });
 typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
   Value<String> id,
+  Value<String> title,
   Value<String> category,
   Value<String> period,
   Value<int> amount,
@@ -9641,6 +9226,11 @@ class $$BudgetsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9729,6 +9319,11 @@ class $$BudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get category => $composableBuilder(
     column: $table.category,
     builder: (column) => ColumnOrderings(column),
@@ -9786,6 +9381,9 @@ class $$BudgetsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
@@ -9871,6 +9469,7 @@ class $$BudgetsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String> period = const Value.absent(),
                 Value<int> amount = const Value.absent(),
@@ -9883,6 +9482,7 @@ class $$BudgetsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => BudgetsCompanion(
                 id: id,
+                title: title,
                 category: category,
                 period: period,
                 amount: amount,
@@ -9897,6 +9497,7 @@ class $$BudgetsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                required String title,
                 required String category,
                 required String period,
                 required int amount,
@@ -9909,6 +9510,7 @@ class $$BudgetsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => BudgetsCompanion.insert(
                 id: id,
+                title: title,
                 category: category,
                 period: period,
                 amount: amount,
@@ -10318,253 +9920,6 @@ typedef $$BudgetCategoriesTableProcessedTableManager =
       (BudgetCategory, $$BudgetCategoriesTableReferences),
       BudgetCategory,
       PrefetchHooks Function({bool budgetId})
-    >;
-typedef $$CustomReportsTableCreateCompanionBuilder =
-    CustomReportsCompanion Function({
-      required String id,
-      required String name,
-      required String startDate,
-      required String endDate,
-      Value<int?> deletedAt,
-      required int createdAt,
-      required int updatedAt,
-      Value<int> rowid,
-    });
-typedef $$CustomReportsTableUpdateCompanionBuilder =
-    CustomReportsCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> startDate,
-      Value<String> endDate,
-      Value<int?> deletedAt,
-      Value<int> createdAt,
-      Value<int> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$CustomReportsTableFilterComposer
-    extends Composer<_$AppDatabase, $CustomReportsTable> {
-  $$CustomReportsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$CustomReportsTableOrderingComposer
-    extends Composer<_$AppDatabase, $CustomReportsTable> {
-  $$CustomReportsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$CustomReportsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CustomReportsTable> {
-  $$CustomReportsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get startDate =>
-      $composableBuilder(column: $table.startDate, builder: (column) => column);
-
-  GeneratedColumn<String> get endDate =>
-      $composableBuilder(column: $table.endDate, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$CustomReportsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $CustomReportsTable,
-          CustomReport,
-          $$CustomReportsTableFilterComposer,
-          $$CustomReportsTableOrderingComposer,
-          $$CustomReportsTableAnnotationComposer,
-          $$CustomReportsTableCreateCompanionBuilder,
-          $$CustomReportsTableUpdateCompanionBuilder,
-          (
-            CustomReport,
-            BaseReferences<_$AppDatabase, $CustomReportsTable, CustomReport>,
-          ),
-          CustomReport,
-          PrefetchHooks Function()
-        > {
-  $$CustomReportsTableTableManager(_$AppDatabase db, $CustomReportsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$CustomReportsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CustomReportsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CustomReportsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> startDate = const Value.absent(),
-                Value<String> endDate = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CustomReportsCompanion(
-                id: id,
-                name: name,
-                startDate: startDate,
-                endDate: endDate,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String name,
-                required String startDate,
-                required String endDate,
-                Value<int?> deletedAt = const Value.absent(),
-                required int createdAt,
-                required int updatedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => CustomReportsCompanion.insert(
-                id: id,
-                name: name,
-                startDate: startDate,
-                endDate: endDate,
-                deletedAt: deletedAt,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$CustomReportsTable, CustomReport>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $CustomReportsTable,
-                    CustomReport
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$CustomReportsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $CustomReportsTable,
-      CustomReport,
-      $$CustomReportsTableFilterComposer,
-      $$CustomReportsTableOrderingComposer,
-      $$CustomReportsTableAnnotationComposer,
-      $$CustomReportsTableCreateCompanionBuilder,
-      $$CustomReportsTableUpdateCompanionBuilder,
-      (
-        CustomReport,
-        BaseReferences<_$AppDatabase, $CustomReportsTable, CustomReport>,
-      ),
-      CustomReport,
-      PrefetchHooks Function()
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -11823,8 +11178,6 @@ class $AppDatabaseManager {
       $$BudgetsTableTableManager(_db, _db.budgets);
   $$BudgetCategoriesTableTableManager get budgetCategories =>
       $$BudgetCategoriesTableTableManager(_db, _db.budgetCategories);
-  $$CustomReportsTableTableManager get customReports =>
-      $$CustomReportsTableTableManager(_db, _db.customReports);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$SchemaMigrationsTableTableManager get schemaMigrations =>

@@ -14,6 +14,11 @@ class ReportSettingsRepository {
   static const List<String> _keys = [
     ReportRules.settingStartDay,
     ReportRules.settingAccumulate,
+    ReportRules.settingIncomeStart,
+    ReportRules.settingIncomeEnd,
+    ReportRules.settingExpenseStart,
+    ReportRules.settingExpenseEnd,
+    ReportRules.settingPageSize,
   ];
 
   /// Memancarkan setelan setiap kali tersimpan, sehingga seluruh layar rekap
@@ -40,6 +45,14 @@ class ReportSettingsRepository {
       ReportRules.settingAccumulate,
       config.accumulateBalance ? 'true' : 'false',
     );
+    await _write(ReportRules.settingIncomeStart, '${config.incomeStart}');
+    await _write(ReportRules.settingIncomeEnd, '${config.incomeEnd}');
+    await _write(ReportRules.settingExpenseStart, '${config.expenseStart}');
+    await _write(ReportRules.settingExpenseEnd, '${config.expenseEnd}');
+    await _write(
+      ReportRules.settingPageSize,
+      '${ReportRules.clampPageSize(config.pageSize)}',
+    );
   }
 
   Future<void> _write(String key, String value) {
@@ -53,6 +66,11 @@ class ReportSettingsRepository {
   ReportConfig _toConfig(List<AppSetting> rows) {
     var startDay = ReportRules.defaultStartDay;
     var accumulate = ReportRules.defaultAccumulate;
+    var incomeStart = ReportRules.defaultIncomeStart;
+    var incomeEnd = ReportRules.defaultIncomeEnd;
+    var expenseStart = ReportRules.defaultExpenseStart;
+    var expenseEnd = ReportRules.defaultExpenseEnd;
+    var pageSize = ReportRules.defaultPageSize;
 
     for (final row in rows) {
       switch (row.key) {
@@ -62,9 +80,41 @@ class ReportSettingsRepository {
           );
         case ReportRules.settingAccumulate:
           accumulate = row.value == 'true';
+        case ReportRules.settingIncomeStart:
+          incomeStart = ReportRules.clampWeekday(
+            int.tryParse(row.value) ?? ReportRules.defaultIncomeStart,
+            fallback: ReportRules.defaultIncomeStart,
+          );
+        case ReportRules.settingIncomeEnd:
+          incomeEnd = ReportRules.clampWeekday(
+            int.tryParse(row.value) ?? ReportRules.defaultIncomeEnd,
+            fallback: ReportRules.defaultIncomeEnd,
+          );
+        case ReportRules.settingExpenseStart:
+          expenseStart = ReportRules.clampWeekday(
+            int.tryParse(row.value) ?? ReportRules.defaultExpenseStart,
+            fallback: ReportRules.defaultExpenseStart,
+          );
+        case ReportRules.settingExpenseEnd:
+          expenseEnd = ReportRules.clampWeekday(
+            int.tryParse(row.value) ?? ReportRules.defaultExpenseEnd,
+            fallback: ReportRules.defaultExpenseEnd,
+          );
+        case ReportRules.settingPageSize:
+          pageSize = ReportRules.clampPageSize(
+            int.tryParse(row.value) ?? ReportRules.defaultPageSize,
+          );
       }
     }
 
-    return ReportConfig(startDay: startDay, accumulateBalance: accumulate);
+    return ReportConfig(
+      startDay: startDay,
+      accumulateBalance: accumulate,
+      incomeStart: incomeStart,
+      incomeEnd: incomeEnd,
+      expenseStart: expenseStart,
+      expenseEnd: expenseEnd,
+      pageSize: pageSize,
+    );
   }
 }

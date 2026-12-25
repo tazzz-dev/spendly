@@ -31,13 +31,15 @@ void main() {
     WidgetTester tester, {
     required String query,
     ValueChanged<String>? onSelected,
+    void Function(SuggestionQuery)? onQuery,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          suggestionsProvider.overrideWith(
-            (ref, key) => Stream.value(suggestions),
-          ),
+          suggestionsProvider.overrideWith((ref, key) {
+            onQuery?.call(key);
+            return Stream.value(suggestions);
+          }),
         ],
         child: MaterialApp(
           home: Scaffold(
@@ -83,6 +85,19 @@ void main() {
     await pumpChips(tester, query: 'tidak-ada');
 
     expect(find.byType(ActionChip), findsNothing);
+  });
+
+  testWidgets('mengetik meneruskan teks ke query provider', (tester) async {
+    SuggestionQuery? captured;
+    await pumpChips(
+      tester,
+      query: 'min',
+      onQuery: (value) => captured = value,
+    );
+
+    expect(captured?.query, 'min');
+    expect(find.byType(ActionChip), findsOneWidget);
+    expect(find.text('Minuman'), findsOneWidget);
   });
 
   testWidgets('menekan chip memilih teksnya', (tester) async {

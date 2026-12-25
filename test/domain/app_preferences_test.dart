@@ -18,16 +18,22 @@ void main() {
       final prefs = AppPreferences.fromMap(const {
         SettingKey.theme: 'dark',
         SettingKey.showDecimals: '0',
-        SettingKey.language: 'th',
+        SettingKey.language: 'en',
         SettingKey.reminderEnabled: '1',
         SettingKey.reminderTime: '14:30',
       });
 
       expect(prefs.theme, AppTheme.dark);
       expect(prefs.showDecimals, isFalse);
-      expect(prefs.language, AppLanguage.thailand);
+      expect(prefs.language, AppLanguage.english);
       expect(prefs.reminderEnabled, isTrue);
       expect(prefs.reminderTime, '14:30');
+    });
+
+    test('bahasa Thailand yang sudah dihapus jatuh ke Indonesia', () {
+      final prefs = AppPreferences.fromMap(const {SettingKey.language: 'th'});
+
+      expect(prefs.language, AppLanguage.indonesia);
     });
 
     test('nilai rusak jatuh ke bawaan, tidak melempar', () {

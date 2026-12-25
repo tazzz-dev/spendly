@@ -15,7 +15,7 @@ Future<void> showExportDialog(BuildContext context) {
 
 /// Dialog pemilih rentang tanggal dengan dua tombol: Excel dan PDF.
 ///
-/// Di Sepran ekspor dikunci pembayaran (X-4). Di sini **gratis** (X-5): data
+/// Di aplikasi lama ekspor dikunci pembayaran (X-4). Di sini **gratis** (X-5): data
 /// pengguna tidak boleh disandera, jadi tidak ada alur bayar sama sekali.
 class ExportDialog extends ConsumerStatefulWidget {
   const ExportDialog({super.key});

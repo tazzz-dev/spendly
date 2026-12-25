@@ -1,10 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:uuid/uuid.dart';
 
 import '../domain/daily_totals.dart';
 import '../domain/report_breakdown.dart';
 import '../domain/report_range.dart';
-import '../domain/saved_report.dart';
 import '../domain/tx_kind.dart';
 import 'db/app_database.dart';
 
@@ -18,7 +16,6 @@ class ReportRepository {
 
   final AppDatabase _db;
 
-  static const Uuid _uuid = Uuid();
 
   /// Total mutasi per hari, sudah menggabungkan transaksi dan entri hutang.
   ///
@@ -121,82 +118,5 @@ class ReportRepository {
               )
               .toList(growable: false),
         );
-  }
-
-  // ------------------------------------------------------- rekap kustom
-
-  /// Rekap kustom tersimpan, terbaru lebih dulu. SPEC L-8.
-  Stream<List<SavedReport>> watchCustomReports() {
-    return (_db.select(_db.customReports)
-          ..where((row) => row.deletedAt.isNull())
-          ..orderBy([(row) => OrderingTerm.desc(row.createdAt)]))
-        .watch()
-        .map(
-          (rows) => rows
-              .map(
-                (row) => SavedReport(
-                  id: row.id,
-                  name: row.name,
-                  startDate: row.startDate,
-                  endDate: row.endDate,
-                ),
-              )
-              .toList(growable: false),
-        );
-  }
-
-  Future<String> createCustomReport({
-    required String name,
-    required String startDate,
-    required String endDate,
-  }) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final id = _uuid.v4();
-
-    await _db
-        .into(_db.customReports)
-        .insert(
-          CustomReportsCompanion.insert(
-            id: id,
-            name: name.trim(),
-            startDate: startDate,
-            endDate: endDate,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-
-    return id;
-  }
-
-  Future<void> updateCustomReport({
-    required String id,
-    required String name,
-    required String startDate,
-    required String endDate,
-  }) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    await (_db.update(
-      _db.customReports,
-    )..where((row) => row.id.equals(id))).write(
-      CustomReportsCompanion(
-        name: Value(name.trim()),
-        startDate: Value(startDate),
-        endDate: Value(endDate),
-        updatedAt: Value(now),
-      ),
-    );
-  }
-
-  /// Hapus lunak, konsisten dengan tabel lain. SPEC T-8.
-  Future<void> softDeleteCustomReport(String id) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-
-    await (_db.update(
-      _db.customReports,
-    )..where((row) => row.id.equals(id))).write(
-      CustomReportsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
-    );
   }
 }

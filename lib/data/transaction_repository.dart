@@ -22,7 +22,7 @@ class TransactionRepository {
 
   /// Berapa rekening "naik pangkat" setiap kali dipakai.
   ///
-  /// Bukan angka karangan: Sepran menambah **11**, bukan 1, pada penghitung
+  /// Bukan angka karangan: aplikasi lama menambah **11**, bukan 1, pada penghitung
   /// frekuensinya (SPEC R-3). Kita menirunya supaya urutan daftar rekening
   /// terasa sama.
   static const int _walletUseWeight = 11;
@@ -192,14 +192,24 @@ class TransactionRepository {
   }
 
   /// Saran judul atau kategori, yang paling sering dipakai lebih dulu.
+  ///
+  /// [query] menyaring nama di SQL **sebelum** batas [SuggestionRules.
+  /// visibleCount] dipotong, sehingga saran lama tetap ditemukan walau sudah
+  /// banyak nama yang lebih sering dipakai.
   Stream<List<TxSuggestion>> watchSuggestions({
     required String type,
     required TxKind kind,
+    String query = '',
   }) {
+    final typed = query.trim().toLowerCase();
     return (_db.select(_db.suggestions)
-          ..where(
-            (row) => row.type.equals(type) & row.kind.equals(kind.storageValue),
-          )
+          ..where((row) {
+            final byType =
+                row.type.equals(type) & row.kind.equals(kind.storageValue);
+            return typed.isEmpty
+                ? byType
+                : byType & row.name.lower().contains(typed);
+          })
           ..orderBy([
             (row) => OrderingTerm.desc(row.useCount),
             (row) => OrderingTerm.desc(row.lastUsedAt),
@@ -367,7 +377,7 @@ class TransactionRepository {
   /// rekening saja. SPEC T-8 dan RW-4.
   /// Menyimpan banyak baris sekaligus, satu transaksi basis data.
   ///
-  /// Dipakai **Impor** dari berkas Sepran. Tanda nominal tetap ditentukan
+  /// Dipakai **Impor** dari berkas aplikasi lama. Tanda nominal tetap ditentukan
   /// [Movement] saat draft dibuat, jadi jalur ini tidak bisa menyelundupkan
   /// angka bertanda yang salah (RW-5).
   ///
@@ -756,7 +766,7 @@ class TransactionRepository {
   /// Menaikkan penghitung saran judul dan kategori. SG-1 dan RW-11.
   ///
   /// Hanya untuk pemasukan dan pengeluaran. Pindah saldo tidak punya judul
-  /// maupun kategori, dan koreksi saldo tidak punya saran di Sepran.
+  /// maupun kategori, dan koreksi saldo tidak punya saran di aplikasi lama.
   Future<void> _recordSuggestions({
     required String title,
     required String category,

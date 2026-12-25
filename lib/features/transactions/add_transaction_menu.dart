@@ -5,7 +5,7 @@ import 'tx_visuals.dart';
 
 /// Tiga pilihan yang muncul saat tombol `+` di halaman Transaksi ditekan.
 ///
-/// Urutannya disalin dari Sepran: **Pindah Saldo, Pemasukan, Pengeluaran**
+/// Urutannya disalin dari aplikasi lama: **Pindah Saldo, Pemasukan, Pengeluaran**
 /// (SPEC T-14). Koreksi Saldo tidak ada di sini — jenis itu dicapai dari
 /// halaman Rekening (SPEC T-15 dan K-6).
 enum AddTransactionChoice { transfer, income, expense }

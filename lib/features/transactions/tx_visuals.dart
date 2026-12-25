@@ -18,13 +18,13 @@ const Color txNeutralColor = AppPalette.neutral;
 ///
 /// SPEC T-12 menyebut pemasukan berwarna **hijau** di kartu ini, sementara
 /// SPEC T-16 menyebut oranye untuk uang masuk di tempat lain. Keduanya benar:
-/// Sepran memakai oranye pada penanda jenis dan hijau pada nominal. Kita
-/// mengikuti keduanya apa adanya.
+/// Aplikasi lama memakai oranye pada penanda jenis dan hijau pada nominal.
+/// Kita mengikuti keduanya apa adanya.
 const Color txSummaryIncomeColor = AppPalette.positive;
 
 /// Warna nominal sebuah baris.
 ///
-/// Mengikuti Sepran: nominal positif hijau, nominal negatif **tidak** dimerahi
+/// Mengikuti aplikasi lama: nominal positif hijau, nominal negatif **tidak** dimerahi
 /// (warna teks biasa, tanda minusnya yang berbicara), pindah saldo dan koreksi
 /// abu-abu. `null` berarti ikut warna teks tema.
 Color? txAmountColor(TxKind kind) => switch (kind) {
@@ -36,7 +36,7 @@ Color? txAmountColor(TxKind kind) => switch (kind) {
 
 /// Ikon besar untuk tiap jenis, dipakai di tombol pilihan.
 ///
-/// Arah panahnya mengikuti Sepran: menerima uang digambar dengan panah ke atas
+/// Arah panahnya mengikuti aplikasi lama: menerima uang digambar dengan panah ke atas
 /// (lihat SPEC H-2), jadi pemasukan memakai panah ke atas juga.
 IconData txKindIcon(TxKind kind) => switch (kind) {
   TxKind.income => Icons.arrow_upward_rounded,

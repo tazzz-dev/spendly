@@ -5,11 +5,11 @@ import '../../data/transaction_repository.dart';
 import '../../data/wallet_repository.dart';
 import '../../domain/movement.dart';
 import '../../domain/wallet_type.dart';
-import 'sepran_json_import.dart';
+import 'legacy_json_import.dart';
 
 /// Rekening baru yang akan dibuat saat impor JSON.
-class SepranNewWallet {
-  const SepranNewWallet({
+class LegacyNewWallet {
+  const LegacyNewWallet({
     required this.name,
     required this.openingBalance,
     required this.type,
@@ -28,8 +28,8 @@ class SepranNewWallet {
 }
 
 /// Hasil satu kali impor JSON.
-class SepranJsonImportResult {
-  const SepranJsonImportResult({
+class LegacyJsonImportResult {
+  const LegacyJsonImportResult({
     required this.transactionCount,
     required this.newWalletCount,
   });
@@ -50,8 +50,8 @@ class SepranJsonImportResult {
 ///
 /// Impor memakai [TransactionRepository.createMany] yang sudah ada, jadi
 /// penghitung saran judul/kategori tetap tidak naik (SPEC X-11).
-class SepranJsonImporter {
-  SepranJsonImporter({
+class LegacyJsonImporter {
+  LegacyJsonImporter({
     required this.db,
     required this.wallets,
     required this.transactions,
@@ -65,13 +65,13 @@ class SepranJsonImporter {
 
   /// [existingWalletIds] memetakan nama rekening di berkas ke id rekening lama.
   /// Nama yang tidak ada di sana harus ada di [newWallets].
-  Future<SepranJsonImportResult> import({
-    required SepranJsonPreview preview,
+  Future<LegacyJsonImportResult> import({
+    required LegacyJsonPreview preview,
     Map<String, String> existingWalletIds = const {},
-    List<SepranNewWallet> newWallets = const [],
+    List<LegacyNewWallet> newWallets = const [],
   }) async {
     final mapping = <String, String>{...existingWalletIds};
-    final newByName = <String, SepranNewWallet>{};
+    final newByName = <String, LegacyNewWallet>{};
 
     for (final wallet in newWallets) {
       if (mapping.containsKey(wallet.name) ||
@@ -113,7 +113,7 @@ class SepranJsonImporter {
         }
 
         switch (row.kind) {
-          case SepranJsonKind.income:
+          case LegacyJsonKind.income:
             drafts.add(
               Movement.income(
                 amount: row.amount,
@@ -125,7 +125,7 @@ class SepranJsonImporter {
               ),
             );
             break;
-          case SepranJsonKind.expense:
+          case LegacyJsonKind.expense:
             drafts.add(
               Movement.expense(
                 amount: row.amount,
@@ -137,7 +137,7 @@ class SepranJsonImporter {
               ),
             );
             break;
-          case SepranJsonKind.transfer:
+          case LegacyJsonKind.transfer:
             final counterName = row.counterWallet;
             final counterId = counterName == null ? null : mapping[counterName];
             if (counterId == null) {
@@ -166,7 +166,7 @@ class SepranJsonImporter {
       await transactions.createMany(drafts);
     });
 
-    return SepranJsonImportResult(
+    return LegacyJsonImportResult(
       transactionCount: preview.rows.length,
       newWalletCount: created,
     );
