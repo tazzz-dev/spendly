@@ -68,7 +68,7 @@ lalu ditambah fitur sendiri.
 | G-4 | Tanggal transaksi disimpan sebagai **teks lokal `YYYY-MM-DD`**. Alasannya: Indonesia tidak memakai DST, dan pengelompokan per hari serta pengurutan jadi sepele. Jam disimpan terpisah sebagai kolom `time` opsional. | `[★]` Aplikasi lama menyimpan epoch ms (`INTEGER`) plus kolom `time` terpisah |
 | G-5 | Jam bersifat opsional; kolom `time` baru ditambahkan belakangan pada sebagian besar tabel. | `[x]` jejak migrasi |
 | G-6 | Ada **empat tema berwarna**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih saat pertama membuka aplikasi. | `[x]` |
-| G-7 | Bahasa: Indonesia, Inggris, Thailand. | `[x]` |
+| G-7 | Bahasa: Indonesia, Inggris. | `[★]` Bahasa Thailand dihapus |
 | G-8 | Harus selalu ada satu rekening default. Rekening itu hanya bisa diedit, tidak bisa dihapus. | `[x]` |
 | G-9 | Nama rekening harus unik. | `[x]` |
 | G-10 | Menekan tombol kembali sekali lagi untuk keluar dari aplikasi (bukan langsung keluar). | `[x]` |
@@ -379,7 +379,7 @@ Aturan impor (X-7 dan X-12):
 | ST-2 | **Tidak ada menu PIN Login**, meski teksnya ada di berkas bahasa. Fitur ini belum dirilis ke antarmuka aplikasi lama. | `[x]` |
 | ST-3 | **Tampilkan Angka Desimal** berupa sakelar dan **aktif secara bawaan**. Format angka: ribuan dipisah **titik**, desimal dipisah **koma**, dua angka di belakang koma. | `[x]` |
 | ST-4 | **Warna Tema**: Biru Terang, Mode Pink, Mode Ungu, Mode Gelap. Dipilih juga saat pertama membuka aplikasi. | `[x]` |
-| ST-5 | **Bahasa**: Indonesia, Inggris, Thailand. | `[x]` |
+| ST-5 | **Bahasa**: Indonesia, Inggris. | `[★]` Bahasa Thailand dihapus |
 | ST-6 | **Pengingat**: aktifkan + pilih jam ("Kapan"). | `[x]` |
 | ST-7 | Tidak ada "Beri penilaian" maupun "Ikuti kami" di daftar Setting. | `[x]` |
 | ST-8 | Tidak ada pengaturan awal minggu, format tanggal, atau mata uang utama. | `[x]` |

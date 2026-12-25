@@ -31,7 +31,7 @@ void main() {
     final prefs = const AppPreferences().copyWith(
       theme: AppTheme.dark,
       showDecimals: false,
-      language: AppLanguage.thailand,
+      language: AppLanguage.english,
       reminderEnabled: true,
       reminderTime: '19:45',
     );

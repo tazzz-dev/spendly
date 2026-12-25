@@ -55,7 +55,7 @@ lib/
     notifications/ inbox, konfirmasi, dan pengaturan auto-capture
     settings/     pengaturan, tema, bahasa, backup, ekspor, sinkronisasi
     onboarding/   pilih tema, izin notifikasi, tur
-  l10n/           app_id.arb, app_en.arb, app_th.arb
+  l10n/           app_id.arb, app_en.arb
 supabase/
   schema.sql      tabel cloud, index, dan kebijakan RLS
 web/              index.html, manifest, sqlite3.wasm, drift_worker.js

@@ -12,7 +12,7 @@ class SettingKey {
   /// SPEC ST-3: sakelar "Tampilkan Angka Desimal".
   static const showDecimals = 'show_decimals';
 
-  /// SPEC ST-5: bahasa Indonesia, Inggris, atau Thailand.
+  /// SPEC ST-5: bahasa Indonesia atau Inggris.
   static const language = 'language';
 
   /// SPEC ST-6: pengingat pencatatan harian, aktif atau tidak.
@@ -68,8 +68,7 @@ class ReminderClock {
 /// Bahasa pilihan. SPEC ST-5 dan G-7.
 enum AppLanguage {
   indonesia('id', 'Indonesia'),
-  english('en', 'English'),
-  thailand('th', 'ไทย');
+  english('en', 'English');
 
   const AppLanguage(this.storageValue, this.label);
 
